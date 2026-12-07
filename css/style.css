@@ -361,3 +361,13 @@ button { font-family: inherit; cursor: pointer; }
 
 .deed-head.light { color: #2a1a45; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
 .pg-head[style*="#f8d81c"], .pg-head[style*="#8fd3f4"] { color: #2a1a45; text-shadow: none; }
+
+/* Free Parking pot */
+.potpill { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
+  background: linear-gradient(180deg, #2f9a4a, #1c6e2c); color: #fff; border-radius: calc(var(--u)*0.3); padding: calc(var(--u)*0.08) calc(var(--u)*0.35) calc(var(--u)*0.1);
+  border: 2px solid #ffd84a; box-shadow: 0 3px 0 #0e4a1a, 0 4px 10px rgba(0,0,0,.3); line-height: 1.1; z-index: 2; }
+.potpill span { font-size: calc(var(--u)*0.18); font-weight: 900; letter-spacing: .12em; opacity: .9; }
+.potpill b { font-size: calc(var(--u)*0.5); font-weight: 900; color: #ffe680; text-shadow: 0 1px 0 #0e4a1a; }
+.potpill.empty { filter: grayscale(.6); opacity: .75; }
+.freec .potamt { font-size: 1.05em; font-weight: 900; color: #fff; background: #1c6e2c; border-radius: 4px; padding: 0 3px; margin-top: 2%; }
+.freec .potamt:empty { display: none; }

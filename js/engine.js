@@ -27,7 +27,7 @@ function newGame(opts) {
   S = {
     v: 1, players, own,
     turn: rnd(players.length), round: 1, dbl: 0, lastDice: [1, 1],
-    houses: 32, hotels: 12,
+    houses: 32, hotels: 12, pot: 0,
     decks: { bb: shuffle([...Array(16).keys()]), so: shuffle([...Array(16).keys()]) },
     mode: opts.mode || 'classic', speed: opts.speed || 'normal',
     declined: {}, tradeCool: {}, over: false, firstTurn: true,
@@ -230,7 +230,7 @@ async function jailTurn(p) {
   }
   if (choice === 'pay') {
     await UI.say(`${p.cpu ? p.name + ' pays' : 'You pay'} $50 bail.`, { quick: true });
-    if (!(await charge(p, 50, null))) return 'out';
+    if (!(await charge(p, 50, null, true))) return 'out';
     p.jail = false; p.jailTurns = 0;
     UI.refresh();
     return 'free';
@@ -246,7 +246,7 @@ async function jailTurn(p) {
   }
   if (p.jailTurns >= 3) {
     await UI.say('Third strike. Pay $50 bail and go.');
-    if (!(await charge(p, 50, null))) return 'out';
+    if (!(await charge(p, 50, null, true))) return 'out';
     p.jail = false; p.jailTurns = 0;
     await moveSteps(p, a + b);
     await landOn(p, a + b);
@@ -293,12 +293,20 @@ async function landOn(p, dice, opt = {}) {
       await drawCard(p, sp.deck); break;
     case 'tax':
       await UI.say(sp.amount === 200 ? line('sewer') : line('payday'));
-      await charge(p, sp.amount, null); break;
+      await charge(p, sp.amount, null, true); break;
     case 'gotojail':
       await UI.say(line('jail'));
       await sendToJail(p); break;
     case 'free':
-      await UI.say(line('free'), { quick: true }); break;
+      if (S.pot > 0) {
+        const amt = S.pot;
+        S.pot = 0;
+        p.cash += amt;
+        UI.money(p, amt); UI.pot(); SFX.win();
+        UI.celebrate();
+        await UI.say(`Free Parking jackpot! ${p.cpu ? p.name + ' scoops' : 'You scoop'} up $${amt}.`, { hold: 1100 });
+      } else await UI.say(line('free'), { quick: true });
+      break;
     case 'jail':
       await UI.say(line('visit'), { quick: true }); break;
   }
@@ -339,15 +347,21 @@ async function landOwnable(p, i, dice, opt) {
   await charge(p, amt, owner);
 }
 
-async function charge(p, amt, creditor) {
+// toPot: money paid to the bank for taxes, fines, card bills and bail goes into the Free Parking pot.
+async function charge(p, amt, creditor, toPot) {
   if (amt <= 0) return true;
   if (p.cash < amt) {
     if (p.cpu) { AI.raise(p, amt); UI.refresh(); }
     else await UI.raiseFunds(p, amt, creditor);
   }
-  if (p.cash < amt) { await goBankrupt(p, creditor); return false; }
+  if (p.cash < amt) {
+    if (toPot && !creditor && p.cash > 0) { S.pot = (S.pot || 0) + p.cash; p.cash = 0; UI.pot(); }
+    await goBankrupt(p, creditor);
+    return false;
+  }
   p.cash -= amt; UI.money(p, -amt);
   if (creditor) { creditor.cash += amt; UI.money(creditor, amt); }
+  else if (toPot) { S.pot = (S.pot || 0) + amt; UI.pot(); }
   SFX.pay();
   UI.refresh();
   return true;
@@ -399,7 +413,7 @@ async function applyCard(p, c, deck, ci) {
     case 'collect':
       p.cash += c.amt; UI.money(p, c.amt); SFX.coin(); break;
     case 'pay':
-      await charge(p, c.amt, null); break;
+      await charge(p, c.amt, null, true); break;
     case 'gojf':
       p.gojf.push({ deck, ci }); break;
     case 'jail':
@@ -415,7 +429,7 @@ async function applyCard(p, c, deck, ci) {
       ownedBy(p.id).forEach(i => { const v = S.own[i].h; if (v === 5) h++; else n += v; });
       const amt = n * c.house + h * c.hotel;
       if (amt === 0) await UI.say('No buildings, no bill. Lucky you.', { quick: true });
-      else await charge(p, amt, null);
+      else await charge(p, amt, null, true);
       break;
     }
     case 'nearest': {

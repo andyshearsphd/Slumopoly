@@ -151,7 +151,7 @@ const LINES = {
   jailOut: ['Out on the streets again.', 'Free! Act natural.'],
   jailStay: ['No doubles. Still in jail.', 'Still locked up.'],
   visit: ['Just visiting the jail. Wave hi.'],
-  free: ['Free Parking. In Muncie, that is most places.', 'Free Parking. Take a breather.'],
+  free: ['Free Parking, but the pot is empty. In Muncie, parking is free anyway.', 'Free Parking. The pot is empty. Take a breather.'],
   sewer: ['Sewer Bill! Pay $200.'],
   payday: ['Payday Loan Fee. Pay $100. The interest is the real slumlord.'],
   dicks: ['Heh. Dicks Street.', 'Dicks Street. Every time.'],

@@ -58,7 +58,7 @@ const UI = (() => {
       case 'jail':
         return `<div class="corner jailc"><div class="cell"><div class="bars"></div><div class="jt">JAIL</div></div><div class="jv1">JUST</div><div class="jv2">VISITING</div></div>`;
       case 'free':
-        return `<div class="corner freec"><div class="cs">FREE</div><div class="ic">${ART.icon.free}</div><div class="cs">PARKING</div></div>`;
+        return `<div class="corner freec"><div class="cs">FREE</div><div class="ic">${ART.icon.free}</div><div class="cs">PARKING</div><div class="potamt"></div></div>`;
       case 'gotojail':
         return `<div class="corner gtj"><div class="cs">GO TO</div><div class="ic">${ART.icon.cop}</div><div class="cs">JAIL</div></div>`;
     }
@@ -77,12 +77,18 @@ const UI = (() => {
       t.style.width = `calc(var(--u) * ${g.w})`; t.style.height = `calc(var(--u) * ${g.h})`;
       t.style.transform = `translate(-50%,-50%) rotate(${flip ? 0 : g.r}deg)`;
       t.innerHTML = `<div class="inner">${tileHTML(sp)}</div><div class="own"></div><div class="mstamp">MORTGAGED</div>`;
-      t.addEventListener('click', () => { if (sp.price) showDeed(sp.i); else if (sp.type === 'card') toast(`${sp.name}: draw a card.`); });
+      t.addEventListener('click', () => {
+        if (sp.price) showDeed(sp.i);
+        else if (sp.type === 'card') toast(`${sp.name}: draw a card.`);
+        else if (sp.type === 'free') toast(`Land here to win the pot: $${(S && S.pot) || 0}`);
+        else if (sp.type === 'tax') toast(`${sp.name}: pay $${sp.amount} into the Free Parking pot.`);
+      });
       tiles.appendChild(t);
       tileEls[sp.i] = t;
     });
     $('#center').innerHTML = `
       <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">MUNCIE, INDIANA</div></div>
+      <div class="potpill"><span>FREE PARKING POT</span><b>$0</b></div>
       <div class="deck deck-bb"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_bb}<span>BLESSING BOX</span></div></div>
       <div class="deck deck-so"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_so}<span>SCRATCH-OFF</span></div></div>`;
     $('#dice').innerHTML = dieHTML('d1') + dieHTML('d2') + '<div id="diceTotal"></div>';
@@ -306,6 +312,7 @@ const UI = (() => {
 
   function refresh() {
     if (!S) return;
+    potFx();
     S.players.forEach(p => {
       const c = chipEls[p.id];
       if (!c) return;
@@ -334,6 +341,21 @@ const UI = (() => {
         }
       }
     });
+  }
+
+  let shownPot = 0;
+  function potFx() {
+    const v = (S && S.pot) || 0;
+    const pill = document.querySelector('.potpill'), amt = document.querySelector('.potamt');
+    if (!pill) return;
+    pill.querySelector('b').textContent = '$' + v.toLocaleString();
+    pill.classList.toggle('empty', v === 0);
+    if (amt) amt.textContent = v ? '$' + v.toLocaleString() : '';
+    if (v !== shownPot) {
+      pill.animate([{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.18)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 400, easing: 'ease-out' });
+      if (v > shownPot) flashSpace(20, '#ffd84a');
+      shownPot = v;
+    }
   }
 
   function setActive(p) {
@@ -792,6 +814,7 @@ const UI = (() => {
       <p><b>Parks</b> charge more the more you own. <b>Ball State</b> and <b>Minnetrista</b> charge 4 times the dice, or 10 times if you own both.</p>
       <p><b>Blessing Box</b> and <b>Scratch-Off</b> cards can help or hurt. Doubles roll again, but three doubles sends you to jail.</p>
       <p><b>Low on cash?</b> Sell rentals back at half price or mortgage property from the Properties button. Make deals with the Trade button.</p>
+      <p><b>Free Parking pot:</b> taxes, card bills and jail bail go into a pot in the middle of the board. Land on Free Parking to win it all.</p>
       <p><b>Short game:</b> ends at the first bankruptcy or after 20 rounds. Richest net worth wins.</p>
       <p>Tap any space on the board to see its deed. Tap a player at the top to see what they own.</p></div><div class="deed-btns"></div>`;
     const close = openModal(n, { sheet: true, dismiss: true });
@@ -890,7 +913,7 @@ const UI = (() => {
 
   return {
     init, wait, say, sayNow, refresh, setActive, focusOn, camReset, rollDice, moveToken, toJail, removeToken,
-    money: moneyFx, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
+    money: moneyFx, pot: potFx, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
     offerTrade, celebrate, gameOver, toast,
   };
 })();

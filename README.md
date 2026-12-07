@@ -13,6 +13,7 @@ The Muncie, Indiana property game. Buy up Muncie's main streets, put up rentals 
 - Own a whole color group to double its rent and start building. Rentals go up evenly across the group, and four rentals become an apartment building.
 - Parks charge more the more of them you own. Ball State University and Minnetrista charge 4 times the dice, or 10 times if you own both.
 - Blessing Box and Scratch-Off cards are Muncie jokes that help or hurt.
+- Taxes, card bills and jail bail go into the Free Parking pot. Land on Free Parking to win it.
 - Short on cash? Sell rentals back at half price or mortgage property. If you still can't pay, you're bankrupt.
 - Make deals with the CPUs from the Trade button, and expect them to make offers of their own.
 - Your game saves at the end of every turn, so you can pick it back up later.
@@ -60,7 +61,7 @@ CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, o
 ## House rules
 
 - There are no auctions. If you pass on a property, it stays with the bank.
-- Free Parking does nothing. In Muncie, most parking is free anyway.
+- Free Parking pays out a pot. Taxes, card bills and jail bail go into the pot in the middle of the board instead of to the bank, and whoever lands on Free Parking wins all of it.
 - Properties in a group that has rentals on it can't be traded.
 
 ## Notes
