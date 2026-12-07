@@ -44,7 +44,7 @@ const UI = (() => {
     const i = sp.i;
     switch (sp.type) {
       case 'street':
-        return `<div class="bar" style="background:${GROUPS[sp.group].color}"><div class="bld"></div></div><div class="nm">${sp.short}</div><div class="pr">$${sp.price}</div>`;
+        return `<div class="bar" style="background:${GROUPS[sp.group].color}"><div class="bld"></div></div><div class="nm">${sp.short}</div><div class="mini-art">${ART.mini[(STREET_INFO[i] || {}).art] || ''}</div><div class="pr">$${sp.price}</div>`;
       case 'park':
         return `<div class="nm sm">${sp.short}</div><div class="ic">${ART.icon.park}</div><div class="pr">$${sp.price}</div>`;
       case 'amenity':
@@ -76,7 +76,7 @@ const UI = (() => {
       t.style.left = pct(g.x); t.style.top = pct(g.y);
       t.style.width = `calc(var(--u) * ${g.w})`; t.style.height = `calc(var(--u) * ${g.h})`;
       t.style.transform = `translate(-50%,-50%) rotate(${flip ? 0 : g.r}deg)`;
-      t.innerHTML = `<div class="inner">${tileHTML(sp)}</div><div class="own"></div><div class="mstamp">MORTGAGED</div>`;
+      t.innerHTML = `<div class="inner">${tileHTML(sp)}</div><div class="own"></div><div class="mstamp">MORTGAGED</div><div class="hz"></div>`;
       t.addEventListener('click', () => {
         if (sp.price) showDeed(sp.i);
         else if (sp.type === 'card') toast(`${sp.name}: draw a card.`);
@@ -323,8 +323,24 @@ const UI = (() => {
       if (p.gojf.length) b.push(`<span class="badge card" title="Get Out of Jail Free">&#x1F39F;${p.gojf.length > 1 ? p.gojf.length : ''}</span>`);
       const sets = monopolies(p.id).length;
       if (sets) b.push(`<span class="badge sets" title="Whole sets">&#x2605;${sets}</span>`);
+      if (p.moves && p.moves.length) b.push(`<span class="badge moves" title="Slumlord move cards">&#x1F0CF;${p.moves.length}</span>`);
+      if (p.water) b.push('<span class="badge fx" title="Water shut off">&#x1F6B1;</span>');
+      if (p.raise) b.push('<span class="badge fx" title="Rent raised">&#x1F4C8;</span>');
+      if (p.skip) b.push('<span class="badge fx" title="Loses next turn">&#x1F4C4;</span>');
       c.querySelector('.chip-badges').innerHTML = b.join('');
     });
+    SPACES.forEach(sp => {
+      const hz = tileEls[sp.i] && tileEls[sp.i].querySelector('.hz');
+      if (!hz) return;
+      const kind = (S.hazards || {})[sp.i] || '';
+      if (hz.dataset.k !== kind) {
+        hz.dataset.k = kind;
+        hz.innerHTML = kind ? ART.hazard[kind] : '';
+        if (kind) hz.animate([{ transform: 'translate(-50%,-50%) scale(0) rotate(-30deg)' }, { transform: 'translate(-50%,-50%) scale(1.3)' }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 450 });
+      }
+    });
+    const rp = $('#roundPill');
+    if (rp) rp.innerHTML = `Round ${S.round}${S.mode === 'short' ? ' of 20' : ''}${S.event ? ` <span class="evpill">${EVENTS[S.event.id].name}</span>` : ''}`;
     OWNABLE.forEach(i => {
       const o = S.own[i], t = tileEls[i];
       const ownEl = t.querySelector('.own');
@@ -359,7 +375,6 @@ const UI = (() => {
   }
 
   function setActive(p) {
-    $('#roundPill').innerHTML = `Round ${S.round}${S.mode === 'short' ? ' of 20' : ''}`;
     logLine(`<span class="dot" style="background:${p.color}"></span><b>${p.cpu ? p.name + "'s" : 'Your'} turn</b>`);
     Object.values(chipEls).forEach(c => c.classList.remove('active'));
     chipEls[p.id].classList.add('active');
@@ -460,11 +475,16 @@ const UI = (() => {
   const speedLabel = () => ({ normal: '&#9654; Normal', fast: '&#9654;&#9654; Fast', turbo: '&#9654;&#9654;&#9654; Turbo' }[S.speed]);
   function cycleSpeed() { S.speed = { normal: 'fast', fast: 'turbo', turbo: 'normal' }[S.speed]; saveGame(); }
 
+  function movesBtn(p, draw) {
+    const n = p.moves.filter(m => m !== 'bribe').length;
+    return btn(`<span class="ico">&#x1F0CF;</span>Moves${p.moves.length ? ' (' + p.moves.length + ')' : ''}`, 'side moves-btn' + (n ? ' has' : ''), () => openHand(p, draw));
+  }
   function humanPreRoll(p) {
     camReset();
     return new Promise(res => {
       const draw = () => setActions([
-        btn('<span class="ico">&#x1F3E0;</span>Properties', 'side', () => openManage(draw)),
+        btn('<span class="ico">&#x1F3E0;</span>Property', 'side', () => openManage(draw)),
+        movesBtn(p, draw),
         btn('<span class="dice-ico"></span>ROLL', 'primary roll', () => { setActions([]); res(); }),
         btn('<span class="ico">&#x1F91D;</span>Trade', 'side', () => openTrade(draw)),
       ]);
@@ -475,7 +495,8 @@ const UI = (() => {
     return new Promise(res => {
       sayNow(S.dbl ? 'Your turn is over.' : 'Build, trade, or end your turn.');
       const draw = () => setActions([
-        btn('<span class="ico">&#x1F3E0;</span>Properties', 'side', () => openManage(draw)),
+        btn('<span class="ico">&#x1F3E0;</span>Property', 'side', () => openManage(draw)),
+        movesBtn(p, draw),
         btn('END TURN', 'primary end', () => { setActions([]); camReset(); res(); }),
         btn('<span class="ico">&#x1F91D;</span>Trade', 'side', () => openTrade(draw)),
       ]);
@@ -526,7 +547,8 @@ const UI = (() => {
     const icon = sp.type === 'park' ? ART.icon.park : sp.type === 'amenity' ? (i === 12 ? ART.icon.bsu : ART.icon.minnetrista) : '';
     const n = el('div', 'deed');
     const light = sp.type === 'street' && ['yellow', 'lblue'].includes(sp.group);
-    n.innerHTML = `<div class="deed-head${light ? ' light' : ''}" style="--gc:${color}">${icon ? `<div class="deed-ic">${icon}</div>` : ''}<div class="deed-kind">${sp.type === 'street' ? 'TITLE DEED' : sp.type === 'park' ? 'PARK' : 'CULTURAL AMENITY'}</div><div class="deed-name">${sp.name}</div></div>
+    const scene = sp.type === 'street' && STREET_INFO[i] ? `<div class="deed-scene">${ART.scene(STREET_INFO[i].art, sp.name)}<div class="deed-cap">${STREET_INFO[i].cap}</div></div>` : '';
+    n.innerHTML = `${scene}<div class="deed-head${light ? ' light' : ''}" style="--gc:${color}">${icon ? `<div class="deed-ic">${icon}</div>` : ''}<div class="deed-kind">${sp.type === 'street' ? 'TITLE DEED' : sp.type === 'park' ? 'PARK' : 'CULTURAL AMENITY'}</div><div class="deed-name">${sp.name}</div></div>
       <table class="deed-rents">${rows}</table>${ownerTxt}<div class="deed-price">Price $${sp.price}</div><div class="deed-btns"></div>`;
     return n;
   }
@@ -733,6 +755,226 @@ const UI = (() => {
     close = openModal(n, { sheet: true, dismiss: true, onClose: () => { if (onClose) onClose(); } });
   }
 
+  // ---------- slumlord move hand ----------
+  function openHand(p, redraw) {
+    const n = el('div', 'panel hand');
+    let close;
+    const render = () => {
+      let h = `<div class="panel-title">Slumlord Moves<span class="cashtag">${p.moves.length}/5</span></div>`;
+      if (!p.moves.length) h += `<div class="empty">No move cards yet. Own parks to get one per park every time you pass GO.</div>`;
+      h += '<div class="mcards">' + p.moves.map((id, k) => `<button class="mcard${MOVES[id].passive ? ' passive' : ''}" data-k="${k}"><span class="mi">${ART.moveIcon[MOVES[id].icon]}</span><b>${MOVES[id].name}</b><small>${MOVES[id].desc}</small>${MOVES[id].passive ? '<em>Works automatically</em>' : ''}</button>`).join('') + '</div>';
+      h += '<div class="deed-btns"></div>';
+      n.innerHTML = h;
+      n.querySelectorAll('.mcard:not(.passive)').forEach(b => b.addEventListener('click', () => {
+        const k = +b.dataset.k, mv = MOVES[p.moves[k]];
+        SFX.click();
+        if (!mv.target) { close(); fire(k, null); return; }
+        const rivals = active().filter(q => q.cpu);
+        n.innerHTML = `<div class="panel-title">${mv.name}: pick a rival</div><div class="targets">${rivals.map(q => `<button class="target" data-q="${q.id}"><div class="tface">${ART.face[q.face] || ''}</div><b>${q.name}</b><small>${money(q.cash)}</small></button>`).join('')}</div><div class="deed-btns"></div>`;
+        n.querySelectorAll('.target').forEach(t => t.addEventListener('click', () => { close(); fire(k, S.players[+t.dataset.q]); }));
+        n.querySelector('.deed-btns').appendChild(btn('Back', 'ghost', () => render()));
+      }));
+      n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
+    };
+    const fire = async (k, target) => {
+      setActions([]);
+      await playMove(p, k, target);
+      refresh();
+      if (redraw) redraw();
+    };
+    render();
+    close = openModal(n, { sheet: true, dismiss: true });
+  }
+
+  async function moveCard(p, id, target) {
+    if (AUTO) return;
+    const mv = MOVES[id];
+    const n = el('div', 'mplay');
+    n.innerHTML = `<div class="mplay-in"><div class="mplay-head">SLUMLORD MOVE</div><div class="mi big">${ART.moveIcon[mv.icon]}</div><div class="mplay-name">${mv.name}</div>
+      <div class="mplay-who">${p.cpu ? p.name : 'You'}${target ? ' &#x2192; ' + (target.cpu ? target.name : 'you') : ''}</div></div>`;
+    const close = openModal(n);
+    n.animate([{ transform: 'scale(.3) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(4deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 500, easing: 'ease-out' });
+    await sleep(1500 * sf(0.5));
+    close();
+    await sleep(200);
+  }
+
+  // ---------- auctions ----------
+  let auc = null;
+  function auctionOpen(i, order) {
+    if (AUTO) return;
+    const sp = SPACES[i];
+    const n = el('div', 'panel auction');
+    n.innerHTML = `<div class="panel-title">&#x1F528; Auction</div>${STREET_INFO[i] ? `<div class="auc-scene">${ART.scene(STREET_INFO[i].art, sp.name)}</div>` : `<div class="auc-name">${sp.name}</div>`}
+      <div class="auc-row"><div><div class="lbl">Price</div><b>$${sp.price}</b></div><div class="auc-bid"><div class="lbl">High bid</div><b class="bidv">No bids</b><small class="leadv"></small></div></div>
+      <div class="auc-bidders">${order.map(q => `<span class="abid" data-q="${q.id}"><span class="dot" style="background:${q.color}"></span>${q.cpu ? q.short || q.name : 'You'}</span>`).join('')}</div>
+      <div class="auc-log"></div><div class="deed-btns"></div>`;
+    auc = { n, close: openModal(n) };
+  }
+  function auctionUpdate(bid, leader, msg, inn) {
+    if (!auc) return;
+    const n = auc.n;
+    n.querySelector('.bidv').textContent = leader ? '$' + bid : 'No bids';
+    n.querySelector('.leadv').textContent = leader ? (leader.cpu ? leader.name : 'You') : '';
+    n.querySelector('.bidv').animate([{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 250 });
+    n.querySelectorAll('.abid').forEach(a => { a.classList.toggle('outb', !inn.has(+a.dataset.q)); a.classList.toggle('lead', leader && +a.dataset.q === leader.id); });
+    const lg = n.querySelector('.auc-log');
+    lg.innerHTML = `<div>${msg}</div>` + lg.innerHTML;
+  }
+  function auctionAsk(q, bid, leader, min) {
+    if (!auc) return Promise.resolve(null);
+    const bx = auc.n.querySelector('.deed-btns');
+    return new Promise(res => {
+      const go = v => { bx.innerHTML = ''; res(v); };
+      bx.innerHTML = '';
+      bx.appendChild(btn('Drop out', 'ghost', () => go(null)));
+      [10, 50, 100].forEach(step => {
+        const v = bid + step;
+        if (v >= min && v <= q.cash) bx.appendChild(btn(`$${v}`, step === 10 ? 'primary' : '', () => go(v)));
+      });
+    });
+  }
+  function auctionClose() { if (auc) { auc.close(); auc = null; } }
+
+  // ---------- events ----------
+  async function showEvent(id, text) {
+    if (AUTO) return;
+    const n = el('div', 'gcard event');
+    n.innerHTML = `<div class="gcard-in"><div class="gcard-head">&#x1F4E2;<span>MUNCIE EVENT</span></div><div class="ev-name">${EVENTS[id].name}</div><div class="gcard-text sm">${text}</div><div class="gcard-btns"></div></div>`;
+    const close = openModal(n);
+    n.animate([{ transform: 'translateY(-60px) scale(.7)', opacity: 0 }, { transform: 'translateY(6px) scale(1.04)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 550, easing: 'ease-out' });
+    sayNow(`Muncie event: ${EVENTS[id].name}!`);
+    await new Promise(res => {
+      const t = setTimeout(done, 4200 * sf(0.5));
+      function done() { clearTimeout(t); close(); res(); }
+      n.querySelector('.gcard-btns').appendChild(btn('OK', 'primary', done));
+    });
+    await sleep(150);
+  }
+
+  // ---------- scratch-off tickets ----------
+  async function showScratch(card, p) {
+    if (AUTO) return;
+    const n = el('div', 'ticket');
+    n.innerHTML = `<div class="ticket-in"><div class="ticket-head"><span>SCRATCH-OFF</span><small>MUNCIE LOTTO</small></div>
+      <div class="scratch"><div class="scratch-under">${card.text}</div><canvas></canvas></div>
+      <div class="ticket-foot">${p.cpu ? p.name + ' is scratching...' : 'Scratch with your finger!'}</div><div class="gcard-btns"></div></div>`;
+    const close = openModal(n);
+    n.animate([{ transform: 'rotate(-20deg) scale(.4)', opacity: 0 }, { transform: 'rotate(3deg) scale(1.05)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 550, easing: 'ease-out' });
+    await sleep(60);
+    const box = n.querySelector('.scratch'), cv = box.querySelector('canvas');
+    const r = box.getBoundingClientRect();
+    const dpr = devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, '#d9dde3'); g.addColorStop(0.5, '#f5f7fa'); g.addColorStop(1, '#aab2bd');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+    ctx.fillStyle = 'rgba(80,90,110,.55)';
+    ctx.font = `900 ${Math.round(r.height * 0.2)}px Arial Black, Arial`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SCRATCH HERE', r.width / 2, r.height / 2);
+    for (let k = 0; k < 90; k++) { ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.5})`; ctx.fillRect(Math.random() * r.width, Math.random() * r.height, 2, 2); }
+    ctx.globalCompositeOperation = 'destination-out';
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+      SFX.coin();
+    };
+    const scratchAt = (x, y) => {
+      ctx.beginPath(); ctx.arc(x, y, Math.max(14, r.height * 0.16), 0, Math.PI * 2); ctx.fill();
+      if (Math.random() < 0.3) SFX.blip();
+    };
+    const cleared = () => {
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let c = 0, t = 0;
+      for (let k = 3; k < d.length; k += 64) { t++; if (d[k] === 0) c++; }
+      return c / t;
+    };
+    let last = null;
+    if (p.cpu) {
+      for (let k = 0; k < 26; k++) {
+        const x = (k % 2 ? 0.1 : 0.9) * r.width + (Math.random() - 0.5) * 20;
+        const y = (k / 26) * r.height;
+        scratchAt(x, y); scratchAt(r.width / 2, y); scratchAt((x + r.width / 2) / 2, y);
+        await sleep(40 * sf(0.4));
+      }
+      reveal();
+      await sleep(1700 * sf(0.45));
+      close(); await sleep(150);
+      return;
+    }
+    const pos = ev => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    let down = false, checks = 0;
+    cv.addEventListener('pointerdown', ev => { down = true; last = pos(ev); scratchAt(...last); cv.setPointerCapture(ev.pointerId); });
+    cv.addEventListener('pointermove', ev => {
+      if (!down) return;
+      const [x, y] = pos(ev);
+      const [lx, ly] = last;
+      const steps = Math.ceil(Math.hypot(x - lx, y - ly) / 6);
+      for (let s = 1; s <= steps; s++) scratchAt(lx + (x - lx) * s / steps, ly + (y - ly) * s / steps);
+      last = [x, y];
+      if (++checks % 8 === 0 && cleared() > 0.45) reveal();
+    });
+    cv.addEventListener('pointerup', () => { down = false; if (cleared() > 0.45) reveal(); });
+    await new Promise(res => {
+      const bx = n.querySelector('.gcard-btns');
+      bx.appendChild(btn('Reveal', 'ghost', () => reveal()));
+      bx.appendChild(btn('OK', 'primary', () => { reveal(); close(); res(); }));
+    });
+    await sleep(120);
+  }
+
+  // ---------- hazards, postcards, taunts, moods ----------
+  function hazardHit(i, kind) {
+    const t = tileEls[i];
+    if (!t) return;
+    const hz = t.querySelector('.hz');
+    if (hz) hz.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(0)', opacity: 0 }], { duration: 600 });
+    $('#boardWrap').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-4px,3px)' }, { transform: 'translate(4px,-2px)' }, { transform: 'translate(0,0)' }], { duration: 250 });
+    SFX.land();
+  }
+
+  let pcTimer = null;
+  function postcard(i) {
+    if (AUTO || !STREET_INFO[i]) return;
+    let pc = $('#postcard');
+    if (!pc) { pc = el('div', ''); pc.id = 'postcard'; $('#boardWrap').appendChild(pc); }
+    pc.innerHTML = `${ART.scene(STREET_INFO[i].art, SPACES[i].name)}<div class="pc-cap">${STREET_INFO[i].cap}</div>`;
+    pc.classList.remove('show'); void pc.offsetWidth; pc.classList.add('show');
+    clearTimeout(pcTimer);
+    pcTimer = setTimeout(() => pc.classList.remove('show'), 2600 * sf(0.6));
+  }
+
+  let tauntT = null;
+  function taunt(p, key) {
+    if (AUTO || !p || !p.cpu || !TAUNTS[p.face]) return;
+    const list = TAUNTS[p.face][key];
+    if (!list) return;
+    const text = list[rnd(list.length)];
+    let t = $('#taunt');
+    if (!t) { t = el('div', ''); t.id = 'taunt'; $('#app').appendChild(t); }
+    t.innerHTML = `<div class="t-face">${ART.face[p.face]}</div><div class="t-bub"><b style="color:${p.color}">${p.name}</b><span>${text}</span></div>`;
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+    logLine(`<b>${p.short || p.name}:</b>&nbsp;"${text}"`);
+    clearTimeout(tauntT);
+    tauntT = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  let moodT = null;
+  function mood(m) {
+    if (AUTO) return;
+    const h = $('#hostHippo');
+    h.classList.remove('happy', 'shock', 'sad', 'laugh');
+    void h.offsetWidth;
+    h.classList.add(m);
+    clearTimeout(moodT);
+    moodT = setTimeout(() => h.classList.remove(m), 1900);
+  }
+
   // ---------- celebration ----------
   function celebrate(big) {
     const cv = $('#confetti');
@@ -814,6 +1056,9 @@ const UI = (() => {
       <p><b>Parks</b> charge more the more you own. <b>Ball State</b> and <b>Minnetrista</b> charge 4 times the dice, or 10 times if you own both.</p>
       <p><b>Blessing Box</b> and <b>Scratch-Off</b> cards can help or hurt. Doubles roll again, but three doubles sends you to jail.</p>
       <p><b>Low on cash?</b> Sell rentals back at half price or mortgage property from the Properties button. Make deals with the Trade button.</p>
+      <p><b>Auctions:</b> if anyone passes on a property, everybody bids on it.</p>
+      <p><b>Slumlord moves:</b> each park you own deals you a move card every time you pass GO. Play them from the Moves button to mess with your rivals.</p>
+      <p><b>Hazards and events:</b> potholes and dumped couches cost you when you land on them, and a random Muncie event shakes things up every other round.</p>
       <p><b>Free Parking pot:</b> taxes, card bills and jail bail go into a pot in the middle of the board. Land on Free Parking to win it all.</p>
       <p><b>Short game:</b> ends at the first bankruptcy or after 20 rounds. Richest net worth wins.</p>
       <p>Tap any space on the board to see its deed. Tap a player at the top to see what they own.</p></div><div class="deed-btns"></div>`;
@@ -859,7 +1104,7 @@ const UI = (() => {
         start();
       });
       const cb = $('#contBtn');
-      if (cb) cb.addEventListener('click', () => { SFX.init(); S = saved; start(); });
+      if (cb) cb.addEventListener('click', () => { SFX.init(); S = migrate(saved); start(); });
     };
     render();
     t.classList.add('show');
@@ -915,6 +1160,7 @@ const UI = (() => {
     init, wait, say, sayNow, refresh, setActive, focusOn, camReset, rollDice, moveToken, toJail, removeToken,
     money: moneyFx, pot: potFx, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
     offerTrade, celebrate, gameOver, toast,
+    auctionOpen, auctionUpdate, auctionAsk, auctionClose, showEvent, showScratch, moveCard, hazardHit, postcard, taunt, mood,
   };
 })();
 

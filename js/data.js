@@ -87,6 +87,14 @@ const DECKS = {
       { text: 'The city patched the potholes and sent you the bill. Pay $40 per rental, $115 per apartment building.', a: 'repairs', house: 40, hotel: 115 },
       { text: 'Second place in the county fair pie contest. Collect $10.', a: 'collect', amt: 10 },
       { text: "Inherited Grandpa's riding mower and sold it. Collect $100.", a: 'collect', amt: 100 },
+      { text: 'Your tenant actually paid on time. Collect $50.', a: 'collect', amt: 50 },
+      { text: 'Won the church raffle: a ham and $75. Collect $75.', a: 'collect', amt: 75 },
+      { text: 'Found $40 in a jacket at Goodwill. Collect $40.', a: 'collect', amt: 40 },
+      { text: 'Your cousin needs bail money. Again. Pay $50.', a: 'pay', amt: 50 },
+      { text: 'Your casserole won the potluck. Every player pays you $15 for the recipe.', a: 'birthday', amt: 15 },
+      { text: 'Somebody left a slumlord handbook in the Blessing Box. Take a slumlord move card.', a: 'move' },
+      { text: 'Drop off a casserole on Jackson St. Advance to Jackson St.', a: 'advance', to: 21 },
+      { text: 'The space heater tripped the breaker and fried the fridge. Pay $60.', a: 'pay', amt: 60 },
     ],
   },
   so: {
@@ -108,6 +116,14 @@ const DECKS = {
       { text: 'Take a stroll to McCulloch Park.', a: 'advance', to: 5 },
       { text: 'Elected neighborhood association president. Pay each player $50.', a: 'payeach', amt: 50 },
       { text: 'Landlord grant came through. Collect $150.', a: 'collect', amt: 150 },
+      { text: 'Matched three hippos! Collect $100.', a: 'collect', amt: 100 },
+      { text: 'You won $2 on a $5 ticket. Pay $3.', a: 'pay', amt: 3 },
+      { text: 'Cashing in at the gas station. Advance to Madison St.', a: 'advance', to: 3 },
+      { text: 'Bought twenty tickets with the rent money. Pay $100.', a: 'pay', amt: 100 },
+      { text: 'Won the second-chance drawing. Collect $75.', a: 'collect', amt: 75 },
+      { text: 'The lottery commission wants a word. Go to Jail.', a: 'jail' },
+      { text: 'Slumlord bonus! Take a slumlord move card.', a: 'move' },
+      { text: 'Scratched it at a red light on McGalliard and got rear-ended. Pay $50.', a: 'pay', amt: 50 },
     ],
   },
 };
@@ -125,15 +141,12 @@ const TOKENS = [
 
 const PLAYER_COLORS = ['#8e44ff', '#e8412f', '#1f8fe8', '#21b35a', '#f39c12'];
 
+// Rivals, in the order they join: 2 CPUs = Sammy and Bubba, 3 adds Devil Dan, 4 adds Aunt Brenda.
 const CPU_PEOPLE = [
-  { name: 'Landlord Larry', short: 'Larry', style: 'aggressive' },
-  { name: 'Aunt Brenda', short: 'Brenda', style: 'cautious' },
-  { name: 'Cousin Dwayne', short: 'Dwayne', style: 'balanced' },
-  { name: 'Professor Patty', short: 'Patty', style: 'balanced' },
-  { name: 'Big Gary', short: 'Gary', style: 'aggressive' },
-  { name: 'Slumlord Sally', short: 'Sally', style: 'aggressive' },
-  { name: 'Grandpa Earl', short: 'Earl', style: 'cautious' },
-  { name: 'Tiffany from Yorktown', short: 'Tiffany', style: 'balanced' },
+  { name: 'Sammy Slumlord', short: 'Sammy', style: 'aggressive', face: 'sammy' },
+  { name: 'Big Bubba', short: 'Bubba', style: 'balanced', face: 'bubba' },
+  { name: 'Devil Dan', short: 'Dan', style: 'aggressive', face: 'dan' },
+  { name: 'Aunt Brenda', short: 'Brenda', style: 'cautious', face: 'brenda' },
 ];
 
 const LINES = {
@@ -173,3 +186,114 @@ function line(key, vars) {
   return s.replace(/\bYou (pays|hands|owns|is|accepts|says|wants|snapped|bought)\b/g, (m, v) =>
     'You ' + ({ pays: 'pay', hands: 'hand', owns: 'own', is: 'are' }[v] || v));
 }
+
+// ---------- Traditional-mode extras ----------
+
+// Little art and a joke for each street, shown when you land there.
+const STREET_INFO = {
+  1: { art: 'shack', cap: 'Charming starter home. "Charming" is doing a lot of work here.' },
+  3: { art: 'pawn', cap: 'Pawn shops, used car lots and for-sale signs as far as the eye can see.' },
+  6: { art: 'cottage', cap: 'Quiet street. Too quiet. Check the basement.' },
+  8: { art: 'cottage', cap: 'Great bones. Bad everything else.' },
+  9: { art: 'cottage', cap: 'A fresh coat of paint over the old coat of paint.' },
+  11: { art: 'bungalow', cap: 'Comes furnished, with a couch on the porch.' },
+  13: { art: 'bungalow', cap: 'Close to everything, including the traffic.' },
+  14: { art: 'bungalow', cap: 'Not THAT Broadway. Lower your expectations.' },
+  16: { art: 'oldhouse', cap: 'Heh. Dicks Street.' },
+  18: { art: 'oldhouse', cap: 'Mature trees. Gutters full of them.' },
+  19: { art: 'oldhouse', cap: 'Historic charm. Historic plumbing.' },
+  21: { art: 'downtown', cap: 'Downtown adjacent. Parking adjacent.' },
+  23: { art: 'downtown', cap: 'Main Street. Big plans, any day now.' },
+  24: { art: 'downtown', cap: 'The heart of downtown. Somebody is always tearing it up.' },
+  26: { art: 'riverhouse', cap: 'Speed trap with a view.' },
+  27: { art: 'riverhouse', cap: 'Close to campus. Close to campus parties.' },
+  29: { art: 'riverhouse', cap: 'River views, levee views, more river views.' },
+  31: { art: 'campus', cap: 'Student rental heaven. Security deposit nightmare.' },
+  32: { art: 'campus', cap: "Lawns this nice don't mow themselves. Your tenants won't either." },
+  34: { art: 'village', cap: 'The Village. Every couch here has seen things.' },
+  37: { art: 'mansion', cap: 'Fancy. They have curbs AND sidewalks.' },
+  39: { art: 'strip', cap: 'Every chain restaurant known to man, and the traffic to match.' },
+};
+
+// Slumlord move cards. Owning parks deals you one per park each time you pass GO.
+const MOVES = {
+  inspector: { name: 'Call the Code Inspector', icon: 'clip', target: true, desc: "Knock a building off a rival's property. No buildings? They pay a $100 fine to the pot." },
+  poach: { name: 'Poach Their Tenants', icon: 'tenant', target: true, desc: 'Steal 15% of a rival\'s cash ($50 to $300).' },
+  bribe: { name: 'Bribe the Inspector', icon: 'envelope', target: false, passive: true, desc: 'Hold it. It blocks the next slumlord move played on you.' },
+  raise: { name: 'Raise the Rent', icon: 'arrow', target: false, desc: 'Every rent you collect is doubled until your next turn.' },
+  water: { name: 'Shut Off Their Water', icon: 'drop', target: true, desc: 'A rival collects no rent until the end of their next turn.' },
+  couch: { name: 'Dump a Couch', icon: 'couch', target: true, desc: "Drop a couch a few spaces in front of a rival. Whoever lands on it pays $75 to haul it off." },
+  repairs: { name: 'Skip Repairs', icon: 'wrench', target: false, desc: 'Collect $150 now. Next time you pass GO, the city might fine you $250.' },
+  evict: { name: 'Fake Eviction Notice', icon: 'notice', target: true, desc: 'A rival loses their next turn dealing with it.' },
+};
+const MOVE_IDS = Object.keys(MOVES);
+
+// Random Muncie events. One starts every other round from round 3.
+const EVENTS = {
+  bsu: { name: 'BSU Move-In Week', text: 'Ball State is back! University Ave, Riverside Ave and Ball State University pay triple rent this round.' },
+  train: { name: 'Train at the Crossing', text: 'A freight train is blocking everything. Every move is cut in half this round.' },
+  friday: { name: 'Black Friday', text: 'Shoppers everywhere! McGalliard Rd and Wheeling Ave pay double rent this round.' },
+  potholes: { name: 'Pothole Season', text: 'The roads are falling apart. Five new potholes just opened up.' },
+  vortex: { name: 'Polar Vortex', text: 'Space heaters on full blast! Everyone pays $25 per rental and $100 per apartment building, or $20 if they own none.' },
+  fair: { name: 'County Fair Week', text: 'Fair week! Passing GO pays $300 this round.' },
+  refund: { name: 'Tax Refund Season', text: 'Refunds hit! Everybody collects $100.' },
+  water: { name: 'Water Main Break', text: 'A water main burst on {street}. It pays no rent for two rounds.' },
+};
+const EVENT_IDS = Object.keys(EVENTS);
+
+// Trash talk. Keys: buy, rentIn (you pay them), rentOut (they pay you), youJail, attack (they hit you),
+// hit (you hit them), set (they complete a group), auction (they win one), blocked, win.
+const TAUNTS = {
+  sammy: {
+    buy: ["Mine now. I'll put in a new lock and double the rent.", 'Another fine addition to the Slumlord portfolio.'],
+    rentIn: ['Pleasure doing business.', "That's what we in the industry call cash flow."],
+    rentOut: ["This is robbery. I'm calling my lawyer.", 'I want a receipt for that.'],
+    youJail: ["Jail? Don't worry, I'll keep an eye on your properties. Very close eye."],
+    attack: ['Nothing personal. Just business.', 'Read the fine print, pal.'],
+    hit: ["You'll be hearing from my attorney.", 'Cute. Very cute.'],
+    set: ['Whole set. You can start paying me now.'],
+    auction: ['Sold, to the man with the nicest suit.'],
+    blocked: ['Bribes? Amateur. I respect it.'],
+    win: ['Muncie belongs to Sammy Slumlord.'],
+  },
+  bubba: {
+    buy: ["Hoo-wee! I'm a landowner now!", "Gonna park my truck right on the lawn."],
+    rentIn: ['Much obliged, bud. That pays for the lift kit.', "Thank ya kindly. Gas money!"],
+    rentOut: ['Aw, come on now.', "Man, that's my tobacco money."],
+    youJail: ["Want me to bring you a sandwich? No? More for me."],
+    attack: ["Sorry bud, gotta do what I gotta do.", "Hee hee. Got ya."],
+    hit: ['Well, that ain\'t neighborly.', 'Hey now!'],
+    set: ['Whole set! Bubba is movin\' on up!'],
+    auction: ['Bubba wins! Shoulda bid higher, bud.'],
+    blocked: ['Huh. That didn\'t work.'],
+    win: ["Bubba's buyin' the next round. With your money."],
+  },
+  dan: {
+    buy: ['Sign here. And here. And your soul, here.', 'Another piece of my city.'],
+    rentIn: ['Delicious.', 'Your suffering is noted and appreciated.'],
+    rentOut: ['This will not be forgotten.', 'I will remember this at your permit hearing.'],
+    youJail: ["Welcome to my house. I'll lose the paperwork."],
+    attack: ['City Hall regrets nothing.', 'Muncie is MY town.'],
+    hit: ['Bold. Foolish, but bold.', 'You will regret that.'],
+    set: ['The whole block bows to Devil Dan.'],
+    auction: ['The house always wins. I am the house.'],
+    blocked: ['Who approved that bribe? Find them.'],
+    win: ['All of Muncie, mine at last.'],
+  },
+  brenda: {
+    buy: ["Well, I'm just going to take this one, hon.", 'Isn\'t this cute? Mine.'],
+    rentIn: ['Thank you, sweetie. I knew you were good for it.', 'Bless your heart.'],
+    rentOut: ['Hmm. I thought family got a discount.', 'Well. Okay then.'],
+    youJail: ["I'm not mad, I'm just disappointed."],
+    attack: ["It's for your own good, hon.", 'Oops! Did I do that?'],
+    hit: ['I am telling your mother.', 'Well, I never.'],
+    set: ['All mine. Pass the potato salad.'],
+    auction: ['Auntie wins! Better luck next time, dear.'],
+    blocked: ['Hmph.'],
+    win: ['Thanksgiving is at my place now. All of them.'],
+  },
+};
+
+LINES.auctionStart = ['Nobody bought {name}. Auction time!', '{name} goes to auction!'];
+LINES.pothole = ['Pothole! That is a $50 alignment.', 'Ka-thunk! Pothole. Pay $50 to the pot.'];
+LINES.couch = ['Somebody dumped a couch here. Pay $75 to haul it off.'];

@@ -77,23 +77,39 @@ ART.hippo = () => `
     <ellipse cx="44" cy="112" rx="18" ry="11" fill="url(#gCheek)"/>
     <ellipse cx="156" cy="112" rx="18" ry="11" fill="url(#gCheek)"/>
     <g class="eyes">
-      <ellipse cx="72" cy="72" rx="17" ry="20" fill="#fff" stroke="#4b1a95" stroke-width="3"/>
-      <ellipse cx="128" cy="72" rx="17" ry="20" fill="#fff" stroke="#4b1a95" stroke-width="3"/>
-      <g class="pupils">
-        <circle cx="75" cy="76" r="9" fill="#1c0d33"/><circle cx="131" cy="76" r="9" fill="#1c0d33"/>
-        <circle cx="78" cy="72" r="3.2" fill="#fff"/><circle cx="134" cy="72" r="3.2" fill="#fff"/>
+      <g class="eyeballs">
+        <ellipse cx="72" cy="72" rx="17" ry="20" fill="#fff" stroke="#4b1a95" stroke-width="3"/>
+        <ellipse cx="128" cy="72" rx="17" ry="20" fill="#fff" stroke="#4b1a95" stroke-width="3"/>
+        <g class="pupils">
+          <circle cx="75" cy="76" r="9" fill="#1c0d33"/><circle cx="131" cy="76" r="9" fill="#1c0d33"/>
+          <circle cx="78" cy="72" r="3.2" fill="#fff"/><circle cx="134" cy="72" r="3.2" fill="#fff"/>
+        </g>
+        <g class="lids">
+          <ellipse cx="72" cy="72" rx="18.5" ry="21.5" fill="#9b5cf0" stroke="#4b1a95" stroke-width="3"/>
+          <ellipse cx="128" cy="72" rx="18.5" ry="21.5" fill="#9b5cf0" stroke="#4b1a95" stroke-width="3"/>
+        </g>
       </g>
-      <g class="lids">
-        <ellipse cx="72" cy="72" rx="18.5" ry="21.5" fill="#9b5cf0" stroke="#4b1a95" stroke-width="3"/>
-        <ellipse cx="128" cy="72" rx="18.5" ry="21.5" fill="#9b5cf0" stroke="#4b1a95" stroke-width="3"/>
+      <g class="eyes-happy" fill="none" stroke="#1c0d33" stroke-width="6" stroke-linecap="round">
+        <path d="M58 78 Q72 60 86 78"/><path d="M114 78 Q128 60 142 78"/>
       </g>
-      <path class="brow" d="M54 46 Q72 36 88 46" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="brow" d="M112 46 Q128 36 146 46" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g class="brows">
+        <path d="M54 46 Q72 36 88 46" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M112 46 Q128 36 146 46" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="brows-sad" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M54 52 Q70 40 88 38"/><path d="M112 38 Q130 40 146 52"/>
+      </g>
+      <g class="brows-up" stroke="#4b1a95" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M54 38 Q72 24 88 36"/><path d="M112 36 Q128 24 146 38"/>
+      </g>
+      <path class="sweat" d="M160 40 C166 50 168 56 163 60 C158 62 154 57 156 52 Z" fill="#8fd3ff" stroke="#3a8fd0" stroke-width="2"/>
     </g>
     <ellipse cx="100" cy="124" rx="60" ry="38" fill="url(#gSnout)" stroke="#4b1a95" stroke-width="3"/>
     <ellipse cx="80" cy="112" rx="6.5" ry="9" fill="#5a2a9c"/>
     <ellipse cx="120" cy="112" rx="6.5" ry="9" fill="#5a2a9c"/>
     <path class="mouth-closed" d="M72 138 Q100 156 128 138" stroke="#4b1a95" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path class="mouth-frown" d="M76 150 Q100 134 124 150" stroke="#4b1a95" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <g class="mouth-o"><ellipse cx="100" cy="148" rx="13" ry="15" fill="#5c1240" stroke="#4b1a95" stroke-width="4"/><ellipse cx="100" cy="155" rx="7" ry="4" fill="#ff7aa8"/></g>
     <g class="mouth-open">
       <path d="M72 136 Q100 170 128 136 Q100 144 72 136 Z" fill="#5c1240" stroke="#4b1a95" stroke-width="4" stroke-linejoin="round"/>
       <ellipse cx="100" cy="152" rx="12" ry="5" fill="#ff7aa8"/>
@@ -187,3 +203,148 @@ ART.icon = {
   free: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#1f8fe8" stroke="#0e4f8a" stroke-width="2"/><text x="20" y="27" text-anchor="middle" font-size="20" font-family="Arial Black,Arial" font-weight="900" fill="#fff">P</text></svg>`,
   cop: `<svg viewBox="0 0 40 40"><circle cx="20" cy="24" r="11" fill="#f2c9a0" stroke="#6b4421" stroke-width="2"/><path d="M7 16 Q20 4 33 16 L31 19 H9 Z" fill="#1d3b8a" stroke="#0b1f4d" stroke-width="2"/><circle cx="20" cy="12" r="2.5" fill="#ffd84a"/><circle cx="16" cy="24" r="1.6"/><circle cx="24" cy="24" r="1.6"/><path d="M15 29 Q20 26 25 29" stroke="#000" stroke-width="1.6" fill="none"/></svg>`,
 };
+
+// ---------- rival portraits ----------
+ART.face = {
+  sammy: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="#1d2a4a"/>
+    <path d="M14 100 C16 80 30 72 50 72 C70 72 84 80 86 100 Z" fill="#2b3550"/>
+    <path d="M40 72 L50 92 L60 72 Z" fill="#fff"/><path d="M47 76 L53 76 L55 96 L50 100 L45 96 Z" fill="#d62b1e"/>
+    <path d="M30 76 L44 72 L48 92 Z M70 76 L56 72 L52 92 Z" fill="#1c2236"/>
+    <circle cx="35" cy="84" r="2.6" fill="#ffd84a"/>
+    <ellipse cx="50" cy="45" rx="23" ry="27" fill="#f1c39a" stroke="#7a4a2a" stroke-width="2"/>
+    <path d="M26 40 C24 18 44 12 54 14 C70 15 78 26 74 40 C70 30 58 24 44 26 C36 28 30 34 26 40 Z" fill="#14161c"/>
+    <path d="M40 18 C50 14 62 16 68 22" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/>
+    <path d="M34 42 Q41 38 47 42 M53 42 Q59 38 66 42" stroke="#3a2210" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M35 47 Q41 44 46 47 M54 47 Q59 44 65 47" stroke="#1c0d0d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M50 48 Q53 55 49 57" stroke="#a8724a" stroke-width="2" fill="none"/>
+    <path d="M38 61 Q44 58 50 60 Q56 58 62 61" stroke="#14161c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M42 65 Q52 69 60 63" stroke="#7a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </svg>`,
+  bubba: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="#3e5b2a"/>
+    <path d="M10 100 C12 78 28 70 50 70 C72 70 88 78 90 100 Z" fill="#c0392b"/>
+    <path d="M10 100 C12 78 28 70 50 70 C72 70 88 78 90 100 Z" fill="url(#gPlaid)" opacity=".55"/>
+    <ellipse cx="50" cy="50" rx="27" ry="28" fill="#f0b48c" stroke="#7a4a2a" stroke-width="2"/>
+    <circle cx="32" cy="56" r="6" fill="#ff8a7a" opacity=".55"/><circle cx="68" cy="56" r="6" fill="#ff8a7a" opacity=".55"/>
+    <path d="M23 56 C24 82 36 90 50 90 C64 90 76 82 77 56 C70 66 60 68 50 66 C40 68 30 66 23 56 Z" fill="#7a4a24" stroke="#4a2a12" stroke-width="2"/>
+    <path d="M40 64 Q50 72 60 64 Q50 68 40 64 Z" fill="#5c1a1a"/><rect x="47" y="64" width="5" height="3" fill="#fff"/>
+    <circle cx="40" cy="46" r="3.4" fill="#1c0d0d"/><circle cx="60" cy="46" r="3.4" fill="#1c0d0d"/>
+    <path d="M34 40 L45 41 M55 41 L66 40" stroke="#4a2a12" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="50" cy="54" rx="5" ry="4" fill="#e09a74"/>
+    <path d="M20 36 C20 12 80 12 80 36 Z" fill="#6b7b3a" stroke="#2f3a16" stroke-width="2"/>
+    <path d="M28 24 q6 -4 10 2 q-6 4 -10 -2 M50 18 q8 -2 9 4 q-7 2 -9 -4 M62 28 q6 -3 9 3 q-6 3 -9 -3 M36 32 q5 -2 8 2" fill="#3d4a1c"/>
+    <path d="M40 22 q4 -3 7 1 q-4 3 -7 -1 M66 22 q4 -2 6 2" fill="#a08b4a"/>
+    <path d="M16 36 H84 Q86 41 80 42 H20 Q14 41 16 36 Z" fill="#55632c" stroke="#2f3a16" stroke-width="2"/>
+  </svg>`,
+  dan: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="#2a0a0a"/>
+    <path d="M14 100 C16 80 30 72 50 72 C70 72 84 80 86 100 Z" fill="#111"/>
+    <path d="M42 72 L50 90 L58 72 Z" fill="#eee"/><path d="M47 75 L53 75 L54 94 L50 98 L46 94 Z" fill="#ffd84a"/>
+    <path d="M28 30 L20 6 L38 24 Z M72 30 L80 6 L62 24 Z" fill="#f2e6c8" stroke="#6b5a2a" stroke-width="2"/>
+    <ellipse cx="50" cy="46" rx="24" ry="27" fill="#d9262b" stroke="#6e0b05" stroke-width="2"/>
+    <path d="M27 36 C28 20 40 16 50 26 C60 16 72 20 73 36 C66 30 58 28 50 34 C42 28 34 30 27 36 Z" fill="#111"/>
+    <path d="M34 42 L46 46 M66 42 L54 46" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="40" cy="49" rx="5" ry="3.5" fill="#ffd84a"/><ellipse cx="60" cy="49" rx="5" ry="3.5" fill="#ffd84a"/>
+    <rect x="39" y="46" width="2" height="6" fill="#111"/><rect x="59" y="46" width="2" height="6" fill="#111"/>
+    <path d="M36 60 Q50 72 64 60 Q50 66 36 60 Z" fill="#fff" stroke="#6e0b05" stroke-width="2"/>
+    <path d="M44 72 L50 86 L56 72 Z" fill="#111"/>
+  </svg>`,
+  brenda: `<svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="49" fill="#7a4fa8"/>
+    <path d="M14 100 C16 80 30 72 50 72 C70 72 84 80 86 100 Z" fill="#e88aa8"/>
+    <circle cx="20" cy="40" r="10" fill="#d8c8a8"/><circle cx="80" cy="40" r="10" fill="#d8c8a8"/>
+    <circle cx="26" cy="24" r="11" fill="#d8c8a8"/><circle cx="74" cy="24" r="11" fill="#d8c8a8"/><circle cx="50" cy="16" r="13" fill="#d8c8a8"/>
+    <circle cx="38" cy="16" r="10" fill="#e5d7bb"/><circle cx="62" cy="16" r="10" fill="#e5d7bb"/>
+    <ellipse cx="50" cy="48" rx="23" ry="26" fill="#f3c7a3" stroke="#7a4a2a" stroke-width="2"/>
+    <circle cx="27" cy="58" r="3.5" fill="#ffd84a"/><circle cx="73" cy="58" r="3.5" fill="#ffd84a"/>
+    <circle cx="40" cy="46" r="7.5" fill="#fff" fill-opacity=".5" stroke="#6b2a8a" stroke-width="2.5"/><circle cx="60" cy="46" r="7.5" fill="#fff" fill-opacity=".5" stroke="#6b2a8a" stroke-width="2.5"/>
+    <path d="M47.5 46 H52.5" stroke="#6b2a8a" stroke-width="2.5"/>
+    <circle cx="40" cy="47" r="2.6" fill="#1c0d0d"/><circle cx="60" cy="47" r="2.6" fill="#1c0d0d"/>
+    <path d="M42 62 Q50 67 58 62" stroke="#c0263b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="34" cy="56" r="4.5" fill="#ff8aa0" opacity=".5"/><circle cx="66" cy="56" r="4.5" fill="#ff8aa0" opacity=".5"/>
+  </svg>`,
+};
+ART.defs = ART.defs.replace('</defs>', `<pattern id="gPlaid" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="none"/><rect width="10" height="3" fill="#1c1c1c"/><rect width="3" height="10" fill="#1c1c1c"/></pattern></defs>`);
+
+// ---------- street scenes (postcards) ----------
+(() => {
+  const win = (x, y, w = 7, h = 8, c = '#ffe9a8') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#3a2a1a" stroke-width="1"/>`;
+  const house = (x, base, w, h, body, roof, opt = {}) => {
+    let s = `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${body}" stroke="#2a1a10" stroke-width="1.5"/>`;
+    s += `<path d="M${x - 4} ${base - h} L${x + w / 2} ${base - h - w * 0.45} L${x + w + 4} ${base - h} Z" fill="${roof}" stroke="#2a1a10" stroke-width="1.5" stroke-linejoin="round"/>`;
+    s += `<rect x="${x + w / 2 - 5}" y="${base - 16}" width="10" height="16" fill="#5a3a20" stroke="#2a1a10" stroke-width="1"/>`;
+    s += win(x + 6, base - h + 8) + win(x + w - 13, base - h + 8);
+    if (opt.board) s += `<path d="M${x + w - 14} ${base - h + 9} l9 8 M${x + w - 14} ${base - h + 15} l9 -5" stroke="#8a6a3a" stroke-width="2.5"/>`;
+    if (opt.porch) s += `<rect x="${x - 2}" y="${base - 18}" width="${w + 4}" height="3" fill="#7a5a3a"/>`;
+    return s;
+  };
+  const tree = (x, base, s = 1) => `<rect x="${x - 2 * s}" y="${base - 14 * s}" width="${4 * s}" height="${14 * s}" fill="#6b4421"/><circle cx="${x}" cy="${base - 22 * s}" r="${12 * s}" fill="#2f9a48" stroke="#1c6e2c" stroke-width="1.5"/><circle cx="${x - 7 * s}" cy="${base - 16 * s}" r="${7 * s}" fill="#38b252"/>`;
+  const car = (x, base, c = '#c0392b') => `<path d="M${x} ${base - 6} l4 -7 h18 l5 7 h6 v6 h-37 z" fill="${c}" stroke="#2a1a10" stroke-width="1.2"/><circle cx="${x + 7}" cy="${base}" r="3.4" fill="#222"/><circle cx="${x + 27}" cy="${base}" r="3.4" fill="#222"/>`;
+  const couch = (x, base) => `<rect x="${x}" y="${base - 10}" width="26" height="8" rx="2" fill="#8a6a3a" stroke="#3a2a1a"/><rect x="${x - 2}" y="${base - 14}" width="5" height="12" rx="2" fill="#7a5a2a"/><rect x="${x + 23}" y="${base - 14}" width="5" height="12" rx="2" fill="#7a5a2a"/>`;
+  const sign = (x, y, w, txt, bg = '#e8412f', fg = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="2" fill="${bg}" stroke="#2a1a10" stroke-width="1"/><text x="${x + w / 2}" y="${y + 9}" text-anchor="middle" font-family="Arial Black,Arial" font-size="8" fill="${fg}">${txt}</text>`;
+  const store = (x, base, w, h, body, awn) => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${body}" stroke="#2a1a10" stroke-width="1.5"/>` +
+    `<path d="M${x} ${base - 22} h${w} l-3 7 h-${w - 6} z" fill="${awn}" stroke="#2a1a10" stroke-width="1"/>` +
+    `<rect x="${x + 4}" y="${base - 13}" width="${w - 8}" height="13" fill="#9fd6f2" stroke="#2a1a10" stroke-width="1"/>` +
+    [...Array(Math.max(1, Math.floor((h - 30) / 14)))].map((_, r) => [...Array(Math.floor((w - 6) / 12))].map((__, c) => win(x + 5 + c * 12, base - h + 6 + r * 14, 7, 9)).join('')).join('');
+  const tall = (x, base, w, h, body) => `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${body}" stroke="#2a1a10" stroke-width="1.5"/>` +
+    [...Array(Math.floor((h - 10) / 12))].map((_, r) => [...Array(Math.floor((w - 4) / 10))].map((__, c) => win(x + 4 + c * 10, base - h + 6 + r * 12, 6, 7)).join('')).join('');
+  const B = 112;
+  const K = {
+    shack: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#8bbf5a"/>` +
+      `<g transform="rotate(-3 120 ${B})">${house(90, B, 60, 34, '#a89a80', '#6b5a4a', { board: true, porch: true })}</g>` +
+      couch(170, B) + `<path d="M210 ${B} l4 -14 M216 ${B} l2 -10 M60 ${B} l-2 -12 M66 ${B} l3 -10" stroke="#5a8a2a" stroke-width="2"/>` + car(230, B + 4, '#7a7a6a') + `<rect x="236" y="${B - 1}" width="4" height="6" fill="#999"/>`,
+    pawn: () => `<rect x="0" y="${B}" width="320" height="22" fill="#6b6b6b"/>` + store(20, B, 90, 52, '#d8c8a8', '#2a7ad0') + sign(32, B - 48, 66, 'PAWN & GOLD', '#ffd84a', '#2a1a10') +
+      store(118, B, 70, 44, '#c9a07a', '#e8412f') + sign(126, B - 40, 54, 'CASH NOW') +
+      `<rect x="200" y="${B - 30}" width="110" height="3" fill="#ccc"/>` + car(204, B + 4, '#2a6ad0') + car(250, B + 4, '#e0a020') + sign(212, B - 26, 70, 'NO CREDIT? OK!', '#fff', '#e8412f'),
+    cottage: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#8bc95a"/>` + house(40, B, 56, 38, '#bfe0f0', '#5a7a9a') + house(150, B, 56, 36, '#f0e0c0', '#8a5a3a') + tree(260, B, 1.2) +
+      `<path d="M0 ${B - 8} H320" stroke="#999" stroke-width="1"/>` + [...Array(32)].map((_, k) => `<path d="M${k * 10} ${B - 14} l5 6 l5 -6" stroke="#aaa" fill="none"/>`).join(''),
+    bungalow: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#82c252"/>` + house(70, B, 90, 40, '#e8c39a', '#8a3a2a', { porch: true }) + couch(98, B - 18) + tree(220, B, 1.3) + car(250, B + 4, '#8a2a8a'),
+    oldhouse: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#7cba4c"/>` + house(60, B, 70, 62, '#c9b98a', '#5a4a3a', { porch: true }) + win(72, B - 40) + win(110, B - 40) +
+      house(170, B, 64, 56, '#a8c0c8', '#4a5a6a') + tree(270, B, 1.6) + tree(30, B, 1.1),
+    downtown: () => `<rect x="0" y="${B}" width="320" height="22" fill="#777"/>` + tall(10, B, 50, 80, '#b5523a') + store(62, B, 70, 56, '#c9733a', '#2a7a4a') + store(134, B, 60, 64, '#a8402a', '#ffd84a') +
+      tall(196, B, 46, 92, '#d8c8a8') + store(244, B, 72, 50, '#b5523a', '#2a5ad0') + `<path d="M0 ${B + 10} H320" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/><rect x="150" y="${B + 3}" width="18" height="6" rx="2" fill="#f39c12"/><path d="M152 ${B + 3} l4 -6 l4 6" fill="#f39c12"/>`,
+    riverhouse: () => `<rect x="0" y="${B - 4}" width="320" height="10" fill="#7cba4c"/><rect x="0" y="${B + 6}" width="320" height="16" fill="#3a8fd0"/><path d="M0 ${B + 12} q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9fd6f2" fill="none"/>` +
+      house(50, B, 58, 40, '#f0d8a8', '#3a6a3a') + house(170, B, 58, 44, '#e0e0e0', '#8a3a2a') + tree(140, B, 1.2) + tree(270, B, 1.4),
+    campus: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#7cba4c"/>` + tall(20, B, 90, 64, '#a8402a') + `<path d="M18 ${B - 64} L65 ${B - 84} L112 ${B - 64} Z" fill="#7a2a1a"/>` +
+      house(150, B, 60, 40, '#f0f0e0', '#c8102e', { porch: true }) + couch(160, B - 18) + `<rect x="240" y="${B - 60}" width="3" height="60" fill="#888"/><path d="M243 ${B - 60} h30 v16 h-30 z" fill="#c8102e"/>` + tree(295, B),
+    village: () => `<rect x="0" y="${B}" width="320" height="22" fill="#777"/>` + store(10, B, 70, 50, '#b5523a', '#c8102e') + sign(18, B - 46, 54, 'PIZZA', '#ffd84a', '#c8102e') + store(82, B, 70, 56, '#8a5a3a', '#2a2a2a') + sign(90, B - 52, 54, 'BAR', '#c8102e') +
+      store(154, B, 76, 50, '#c9a07a', '#2a7ad0') + sign(162, B - 46, 60, 'TACOS', '#2a7ad0') + store(232, B, 80, 54, '#a8402a', '#ffd84a') + sign(240, B - 50, 64, 'BOOKS', '#fff', '#c8102e') +
+      `<circle cx="120" cy="${B + 8}" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="136" cy="${B + 8}" r="5" fill="none" stroke="#222" stroke-width="2"/><path d="M120 ${B + 8} l6 -8 h8 l2 8 M126 ${B} l-2 -4" stroke="#c8102e" stroke-width="2" fill="none"/>`,
+    mansion: () => `<rect x="0" y="${B - 4}" width="320" height="22" fill="#5fb84a"/>` + `<rect x="80" y="${B - 62}" width="160" height="62" fill="#b5523a" stroke="#2a1a10" stroke-width="1.5"/><path d="M72 ${B - 62} L160 ${B - 92} L248 ${B - 62} Z" fill="#3a3a4a" stroke="#2a1a10" stroke-width="1.5"/>` +
+      [96, 120, 184, 208].map(x => win(x, B - 52, 10, 14) + win(x, B - 30, 10, 14)).join('') + `<rect x="138" y="${B - 56}" width="44" height="56" fill="#f0ebe0"/>` + [140, 152, 164, 176].map(x => `<rect x="${x}" y="${B - 56}" width="4" height="56" fill="#fff" stroke="#bbb"/>`).join('') +
+      `<rect x="152" y="${B - 22}" width="16" height="22" fill="#2a4a2a"/>` + tree(40, B, 1.5) + tree(285, B, 1.5) + `<rect x="60" y="${B - 6}" width="200" height="6" fill="#3a8a3a" rx="3"/>`,
+    strip: () => `<rect x="0" y="${B}" width="320" height="22" fill="#555"/><path d="M0 ${B + 11} H320" stroke="#ffd84a" stroke-width="2"/>` + store(6, B, 78, 44, '#e8d8b8', '#e8412f') + sign(14, B - 42, 62, 'BURGERS', '#e8412f') + store(86, B, 78, 44, '#e8d8b8', '#ffd84a') + sign(94, B - 42, 62, 'CHICKEN', '#ffd84a', '#c8102e') +
+      store(166, B, 70, 48, '#d8d8e8', '#2a5ad0') + sign(172, B - 46, 58, 'MATTRESS', '#2a5ad0') + `<rect x="250" y="${B - 80}" width="5" height="80" fill="#888"/><rect x="236" y="${B - 96}" width="34" height="22" rx="3" fill="#c8102e" stroke="#2a1a10"/><text x="253" y="${B - 81}" text-anchor="middle" font-family="Arial Black,Arial" font-size="9" fill="#fff">EAT</text>` +
+      car(20, B + 18, '#2a6ad0') + car(90, B + 18, '#e0a020') + car(160, B + 18, '#c0392b') + car(260, B + 18, '#f0f0f0'),
+  };
+  ART.scene = (kind, name) => `<svg viewBox="0 0 320 134" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky_${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#dff1ff"/></linearGradient></defs>
+    <rect width="320" height="134" fill="url(#sky_${kind})"/><circle cx="285" cy="24" r="12" fill="#fff6b0"/>
+    <ellipse cx="60" cy="26" rx="22" ry="7" fill="#fff" opacity=".85"/><ellipse cx="200" cy="18" rx="28" ry="8" fill="#fff" opacity=".7"/>
+    ${(K[kind] || K.cottage)()}
+    <g transform="translate(8 8)"><rect x="0" y="0" width="${Math.max(60, name.length * 7 + 14)}" height="18" rx="3" fill="#1f7a3a" stroke="#fff" stroke-width="2"/><text x="${Math.max(60, name.length * 7 + 14) / 2}" y="13" text-anchor="middle" font-family="Arial,Helvetica" font-weight="bold" font-size="11" fill="#fff">${name.toUpperCase()}</text></g>
+  </svg>`;
+})();
+
+// Small icons drawn on street tiles.
+ART.mini = {
+  shack: `<svg viewBox="0 0 40 30"><g transform="rotate(-6 20 20)"><rect x="8" y="12" width="22" height="14" fill="#a89a80" stroke="#3a2a1a" stroke-width="1.5"/><path d="M5 13 L19 3 L33 13 Z" fill="#6b5a4a" stroke="#3a2a1a" stroke-width="1.5"/><path d="M11 15 l7 6 M11 21 l7 -6" stroke="#8a6a3a" stroke-width="2"/></g></svg>`,
+  pawn: `<svg viewBox="0 0 40 30"><rect x="4" y="8" width="32" height="20" fill="#d8c8a8" stroke="#3a2a1a" stroke-width="1.5"/><rect x="6" y="3" width="28" height="8" rx="1" fill="#ffd84a" stroke="#3a2a1a"/><circle cx="14" cy="7" r="2" fill="#c99600"/><circle cx="20" cy="7" r="2" fill="#c99600"/><circle cx="26" cy="7" r="2" fill="#c99600"/><rect x="9" y="16" width="22" height="12" fill="#9fd6f2" stroke="#3a2a1a"/></svg>`,
+  cottage: `<svg viewBox="0 0 40 30"><rect x="9" y="13" width="22" height="15" fill="#bfe0f0" stroke="#3a2a1a" stroke-width="1.5"/><path d="M6 14 L20 4 L34 14 Z" fill="#5a7a9a" stroke="#3a2a1a" stroke-width="1.5"/><rect x="17" y="19" width="6" height="9" fill="#5a3a20"/></svg>`,
+  bungalow: `<svg viewBox="0 0 40 30"><rect x="5" y="14" width="30" height="14" fill="#e8c39a" stroke="#3a2a1a" stroke-width="1.5"/><path d="M2 15 L20 5 L38 15 Z" fill="#8a3a2a" stroke="#3a2a1a" stroke-width="1.5"/><rect x="10" y="21" width="12" height="5" rx="1" fill="#7a5a2a"/></svg>`,
+  oldhouse: `<svg viewBox="0 0 40 30"><rect x="10" y="8" width="20" height="20" fill="#c9b98a" stroke="#3a2a1a" stroke-width="1.5"/><path d="M7 9 L20 1 L33 9 Z" fill="#5a4a3a" stroke="#3a2a1a" stroke-width="1.5"/><rect x="13" y="11" width="4" height="5" fill="#ffe9a8"/><rect x="23" y="11" width="4" height="5" fill="#ffe9a8"/><rect x="17" y="20" width="6" height="8" fill="#5a3a20"/></svg>`,
+  downtown: `<svg viewBox="0 0 40 30"><rect x="3" y="10" width="12" height="18" fill="#b5523a" stroke="#3a2a1a"/><rect x="15" y="4" width="11" height="24" fill="#d8c8a8" stroke="#3a2a1a"/><rect x="26" y="12" width="11" height="16" fill="#a8402a" stroke="#3a2a1a"/><g fill="#ffe9a8"><rect x="17" y="7" width="3" height="3"/><rect x="22" y="7" width="3" height="3"/><rect x="17" y="13" width="3" height="3"/><rect x="22" y="13" width="3" height="3"/><rect x="5" y="13" width="3" height="3"/><rect x="10" y="13" width="3" height="3"/></g></svg>`,
+  riverhouse: `<svg viewBox="0 0 40 30"><rect x="0" y="24" width="40" height="6" fill="#3a8fd0"/><rect x="8" y="11" width="18" height="13" fill="#f0d8a8" stroke="#3a2a1a" stroke-width="1.5"/><path d="M5 12 L17 3 L29 12 Z" fill="#3a6a3a" stroke="#3a2a1a" stroke-width="1.5"/><circle cx="33" cy="14" r="6" fill="#2f9a48"/></svg>`,
+  campus: `<svg viewBox="0 0 40 30"><rect x="6" y="10" width="28" height="18" fill="#a8402a" stroke="#3a2a1a" stroke-width="1.5"/><path d="M4 10 L20 2 L36 10 Z" fill="#7a2a1a" stroke="#3a2a1a"/><g fill="#ffe9a8"><rect x="9" y="14" width="4" height="5"/><rect x="18" y="14" width="4" height="5"/><rect x="27" y="14" width="4" height="5"/></g></svg>`,
+  village: `<svg viewBox="0 0 40 30"><rect x="3" y="9" width="34" height="19" fill="#b5523a" stroke="#3a2a1a" stroke-width="1.5"/><rect x="5" y="4" width="14" height="7" rx="1" fill="#ffd84a" stroke="#3a2a1a"/><rect x="21" y="4" width="14" height="7" rx="1" fill="#c8102e" stroke="#3a2a1a"/><rect x="6" y="17" width="28" height="11" fill="#9fd6f2" stroke="#3a2a1a"/></svg>`,
+  mansion: `<svg viewBox="0 0 40 30"><rect x="4" y="11" width="32" height="17" fill="#b5523a" stroke="#3a2a1a" stroke-width="1.5"/><path d="M2 11 L20 2 L38 11 Z" fill="#3a3a4a" stroke="#3a2a1a"/><rect x="15" y="12" width="10" height="16" fill="#f0ebe0"/><path d="M17 12 v16 M20 12 v16 M23 12 v16" stroke="#bbb"/></svg>`,
+  strip: `<svg viewBox="0 0 40 30"><rect x="2" y="14" width="36" height="14" fill="#e8d8b8" stroke="#3a2a1a" stroke-width="1.5"/><rect x="4" y="10" width="15" height="6" fill="#e8412f" stroke="#3a2a1a"/><rect x="21" y="10" width="15" height="6" fill="#ffd84a" stroke="#3a2a1a"/><rect x="30" y="0" width="3" height="12" fill="#888"/><rect x="26" y="0" width="11" height="6" rx="1" fill="#c8102e"/></svg>`,
+};
+
+ART.hazard = {
+  pothole: `<svg viewBox="0 0 40 30"><ellipse cx="20" cy="17" rx="17" ry="10" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="2"/><ellipse cx="20" cy="18" rx="11" ry="5.5" fill="#111"/><path d="M4 12 l-3 -3 M36 12 l3 -4 M30 25 l3 4 M8 24 l-3 4" stroke="#1a1a1a" stroke-width="2"/></svg>`,
+  couch: `<svg viewBox="0 0 40 30"><rect x="5" y="12" width="30" height="11" rx="3" fill="#8a6a3a" stroke="#3a2a1a" stroke-width="1.8"/><rect x="2" y="9" width="7" height="16" rx="3" fill="#7a5a2a" stroke="#3a2a1a" stroke-width="1.8"/><rect x="31" y="9" width="7" height="16" rx="3" fill="#7a5a2a" stroke="#3a2a1a" stroke-width="1.8"/><path d="M12 15 l3 4 M24 14 l-2 5" stroke="#3a2a1a"/></svg>`,
+};
+
+ART.moveIcon = { clip: '&#x1F4CB;', tenant: '&#x1F3C3;', envelope: '&#x2709;&#xFE0F;', arrow: '&#x1F4C8;', drop: '&#x1F6B1;', couch: '&#x1F6CB;&#xFE0F;', wrench: '&#x1F527;', notice: '&#x1F4C4;' };

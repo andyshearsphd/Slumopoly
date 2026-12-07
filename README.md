@@ -8,11 +8,16 @@ The Muncie, Indiana property game. Buy up Muncie's main streets, put up rentals 
 
 ## How it works
 
-- You play against 2 to 4 CPU landlords. Everyone starts with $1,500.
+- You play against 2 to 4 CPU rivals: Sammy Slumlord, Big Bubba, Devil Dan and Aunt Brenda. Everyone starts with $1,500, and your rivals trash-talk you the whole way.
 - Roll, move, and buy the streets, parks and cultural amenities you land on. Land on someone else's and you pay rent.
 - Own a whole color group to double its rent and start building. Rentals go up evenly across the group, and four rentals become an apartment building.
 - Parks charge more the more of them you own. Ball State University and Minnetrista charge 4 times the dice, or 10 times if you own both.
-- Blessing Box and Scratch-Off cards are Muncie jokes that help or hurt.
+- Blessing Box and Scratch-Off cards are Muncie jokes that help or hurt. Scratch-Off cards come on real tickets you scratch with your finger.
+- Pass on a property and it goes to a live auction. Everyone bids, you included.
+- Every park you own deals you a slumlord move card each time you pass GO: Call the Code Inspector, Poach Their Tenants, Bribe the Inspector, Raise the Rent, Shut Off Their Water, Dump a Couch, Skip Repairs and Fake Eviction Notice.
+- Potholes and dumped couches sit on the board and cost whoever lands on them.
+- Every other round from round 3, a random Muncie event shakes things up: BSU Move-In Week, Train at the Crossing, Black Friday, Pothole Season, Polar Vortex, County Fair Week, Tax Refund Season or Water Main Break.
+- Land on a street and you get a postcard of it with a joke about the place.
 - Taxes, card bills and jail bail go into the Free Parking pot. Land on Free Parking to win it.
 - Short on cash? Sell rentals back at half price or mortgage property. If you still can't pay, you're bankrupt.
 - Make deals with the CPUs from the Trade button, and expect them to make offers of their own.
@@ -57,10 +62,13 @@ CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, o
 | The camera follows your token around the board | Buying Broadway Ave |
 | ![A Blessing Box card](screenshots/card.png) | ![A CPU trade offer](screenshots/offer.png) |
 | A Blessing Box card | A CPU landlord wants to make a deal |
+| ![An auction](screenshots/auction.png) | ![Slumlord move cards](screenshots/moves.png) |
+| Live auction for Minnetrista | Your slumlord move cards |
+| ![A Muncie event](screenshots/event.png) | |
+| Black Friday hits McGalliard | |
 
 ## House rules
 
-- There are no auctions. If you pass on a property, it stays with the bank.
 - Free Parking pays out a pot. Taxes, card bills and jail bail go into the pot in the middle of the board instead of to the bank, and whoever lands on Free Parking wins all of it.
 - Properties in a group that has rentals on it can't be traded.
 
@@ -70,8 +78,8 @@ Plain HTML, CSS and JavaScript with no dependencies or build step. All of the ar
 
 - `index.html`: page layout
 - `css/style.css`: styles and animations
-- `js/data.js`: the board, cards, tokens and the hippo's lines (edit card jokes here)
-- `js/art.js`: the hippo, tokens and icons
+- `js/data.js`: the board, cards, tokens, street postcards, move cards, events, rival trash talk and the hippo's lines (edit jokes here)
+- `js/art.js`: the hippo and his moods, rival portraits, tokens, street scenes and icons
 - `js/engine.js`: game rules and the CPU players
 - `js/ui.js`: board, camera, dice, panels and the title screen
 - `js/audio.js`: sound effects
