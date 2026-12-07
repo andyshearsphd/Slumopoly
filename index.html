@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Slumopoly</title>
+<meta name="description" content="Slumopoly: the Muncie, Indiana property game, hosted by the purple hippo.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slumopoly">
+<meta name="theme-color" content="#2a0f57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="app">
+    <div id="top">
+      <div id="chips"></div>
+      <button id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+    <div id="boardWrap">
+      <div id="cam">
+        <div id="tiles"></div>
+        <div id="center"></div>
+        <div id="dice"></div>
+        <div id="tokens"></div>
+      </div>
+    </div>
+    <div id="host">
+      <div id="logBox"><div id="roundPill"></div><div id="log"></div></div>
+      <div id="hostRow">
+        <div id="hostHippo"></div>
+        <div id="bubble"><div id="bubbleText">Welcome to Slumopoly!</div></div>
+      </div>
+    </div>
+    <div id="actions"></div>
+    <div id="fx"></div>
+    <canvas id="confetti"></canvas>
+    <div id="modals"></div>
+    <div id="title"></div>
+  </div>
+</div>
+<div id="rotate"><div class="rot-phone"></div><p>Turn your phone upright to play Slumopoly.</p></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
