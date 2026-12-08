@@ -136,7 +136,14 @@ const UI = (() => {
   }
 
   function layout() {
-    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px');
+    // iOS home-screen apps sometimes report innerHeight short by the status bar, leaving a dead band
+    // at the bottom. In standalone mode, fill the whole screen instead.
+    const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    const portraitH = Math.max(screen.width, screen.height);
+    const fullH = standalone && portraitH - window.innerHeight < 120 ? Math.max(window.innerHeight, portraitH) : window.innerHeight;
+    document.documentElement.style.setProperty('--appH', fullH + 'px');
+    if (fullH !== window.innerHeight) document.documentElement.style.setProperty('--stageH', fullH + 'px');
+    else document.documentElement.style.removeProperty('--stageH');
     const app = $('#app');
     const W = app.clientWidth, H = app.clientHeight;
     const topH = $('#top').offsetHeight;
@@ -153,7 +160,8 @@ const UI = (() => {
     if (host && hh) {
       hh.style.height = '0px';
       requestAnimationFrame(() => {
-        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 2;
+        // Leave at least two lines of the log readable above the hippo.
+        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 44;
         hh.style.height = Math.max(56, Math.min(200, avail, H * 0.22)) + 'px';
       });
     }
@@ -375,7 +383,7 @@ const UI = (() => {
       if (p.skip) b.push('<span class="badge fx" title="Loses next turn">&#x1F4C4;</span>');
       const sets = monopolies(p.id).length;
       if (sets) b.push(`<span class="badge sets" title="Whole sets">&#x2605;${sets}</span>`);
-      if (p.moves && p.moves.length) b.push(`<span class="badge moves" title="Slumlord move cards">&#x1F0CF;${p.moves.length}</span>`);
+      if (p.moves && p.moves.length) b.push(`<span class="badge moves" title="Slumlord move cards"><i class="bcard"></i>${p.moves.length}</span>`);
       if (p.gojf.length) b.push(`<span class="badge card" title="Get Out of Jail Free">&#x1F39F;${p.gojf.length > 1 ? p.gojf.length : ''}</span>`);
       const bx = c.querySelector('.chip-badges');
       // Show as many badges as fit; fold the rest into a +N badge.
