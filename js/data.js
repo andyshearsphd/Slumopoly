@@ -139,7 +139,10 @@ const TOKENS = [
   { id: 'train', name: 'Freight Train' },
 ];
 
-const PLAYER_COLORS = ['#8e44ff', '#e8412f', '#1f8fe8', '#21b35a', '#f39c12'];
+// Okabe-Ito colors, chosen to stay distinguishable with common color blindness,
+// each paired with a shape so color is never the only cue.
+const PLAYER_COLORS = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#D55E00'];
+const PLAYER_SHAPES = ['circle', 'triangle', 'square', 'diamond', 'star'];
 
 // Rivals, in the order they join: 2 CPUs = Sammy and Bubba, 3 adds Devil Dan, 4 adds Aunt Brenda.
 const CPU_PEOPLE = [

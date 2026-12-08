@@ -46,6 +46,7 @@ function newGame(opts) {
 
 // Bring an older save up to date.
 function migrate(s) {
+  s.players.forEach(p => { p.color = PLAYER_COLORS[p.id % PLAYER_COLORS.length]; });
   s.hazards = s.hazards || {}; s.event = s.event || null; s.pot = s.pot || 0;
   s.players.forEach((p, k) => {
     p.moves = p.moves || []; p.raise = !!p.raise; p.water = !!p.water; p.skip = !!p.skip; p.skipRepairs = !!p.skipRepairs;

@@ -46,6 +46,10 @@ A relaxed, roll-as-much-as-you-like mode. You can't lose.
 
 CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, or the button shown during CPU turns.
 
+## Players
+
+Each player is shown in a color-blind-friendly color with a matching shape: you are blue with a circle, then orange triangle, green square, pink diamond and vermillion star. Tokens are painted in their player's color, and the shapes also mark owned spaces on the board.
+
 ## Controls
 
 **Phone:** plays in portrait and fills the screen. Tap ROLL, BUY, END TURN and the other big buttons. Tap any space on the board to see its deed, and tap a player at the top to see what they own. Tap the hippo's speech bubble to skip ahead. On iPhone, use Share > Add to Home Screen for a true full-screen app with an icon (Android Chrome can do the same from the menu).

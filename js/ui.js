@@ -163,7 +163,7 @@ const UI = (() => {
 
   // ---------- players & tokens ----------
   function tokenHTML(p) {
-    return `<div class="tok-shadow"></div><div class="tok-body"><div class="disc" style="--pc:${p.color}">${ART.token[p.token]}</div></div>`;
+    return `<div class="tok-shadow"></div><div class="tok-body"><div class="fig">${ART.figurine(p.token, p.id)}</div><div class="tok-mark">${ART.mark(p.id, 20)}</div></div>`;
   }
 
   function buildGoHud() {
@@ -189,8 +189,8 @@ const UI = (() => {
     S.players.forEach(p => {
       const c = el('div', 'chip');
       c.style.setProperty('--pc', p.color);
-      c.innerHTML = `<div class="chip-tok"><div class="disc" style="--pc:${p.color}">${ART.token[p.token]}</div></div>
-        <div class="chip-info"><div class="chip-name">${p.cpu ? (p.short || p.name) : 'You'}</div><div class="chip-cash">$${p.cash}</div></div>
+      c.innerHTML = `<div class="chip-tok"><div class="fig">${ART.figurine(p.token, p.id)}</div></div>
+        <div class="chip-info"><div class="chip-name">${ART.mark(p.id, 10)}${p.cpu ? (p.short || p.name) : 'You'}</div><div class="chip-cash">$${p.cash}</div></div>
         <div class="chip-badges"></div>`;
       c.addEventListener('click', () => showHoldings(p.id));
       top.appendChild(c);
@@ -403,8 +403,10 @@ const UI = (() => {
     OWNABLE.forEach(i => {
       const o = S.own[i], t = tileEls[i];
       const ownEl = t.querySelector('.own');
-      if (o.owner >= 0) { ownEl.style.background = S.players[o.owner].color; t.classList.add('owned'); }
-      else { ownEl.style.background = 'transparent'; t.classList.remove('owned'); }
+      if (o.owner >= 0) {
+        ownEl.style.background = S.players[o.owner].color; t.classList.add('owned');
+        if (ownEl.dataset.o !== String(o.owner)) { ownEl.dataset.o = o.owner; ownEl.innerHTML = ART.markWhite(o.owner); }
+      } else { ownEl.style.background = 'transparent'; t.classList.remove('owned'); ownEl.dataset.o = ''; ownEl.innerHTML = ''; }
       t.classList.toggle('mort', o.m);
       const bld = t.querySelector('.bld');
       if (bld) {
@@ -435,7 +437,7 @@ const UI = (() => {
 
   function setActive(p) {
     if (S.game === 'go' && p.offboard) return;
-    logLine(`<span class="dot" style="background:${p.color}"></span><b>${p.cpu ? p.name + "'s" : 'Your'} turn</b>`);
+    logLine(`${ART.mark(p.id)}<b>${p.cpu ? p.name + "'s" : 'Your'} turn</b>`);
     Object.values(chipEls).forEach(c => c.classList.remove('active'));
     chipEls[p.id].classList.add('active');
     Object.entries(tokEls).forEach(([id, t]) => t.classList.toggle('active', +id === p.id));
@@ -527,7 +529,7 @@ const UI = (() => {
     return b;
   }
   function cpuBar(p) {
-    const w = el('div', 'cpu-bar', `<span class="dot" style="background:${p.color}"></span><span>${p.name} is playing</span>`);
+    const w = el('div', 'cpu-bar', `${ART.mark(p.id)}<span>${p.name} is playing</span>`);
     const sp = btn(speedLabel(), 'small ghost', () => { cycleSpeed(); sp.innerHTML = speedLabel(); });
     w.appendChild(sp);
     return [w];
@@ -590,7 +592,7 @@ const UI = (() => {
   function deedNode(i) {
     const sp = SPACES[i], o = S.own[i];
     const color = sp.type === 'street' ? GROUPS[sp.group].color : (sp.type === 'park' ? '#2c9a48' : '#6a3fc4');
-    const ownerTxt = o.owner >= 0 ? `<div class="deed-owner"><span class="dot" style="background:${S.players[o.owner].color}"></span>Owned by ${S.players[o.owner].cpu ? S.players[o.owner].name : 'you'}${o.m ? ' (mortgaged)' : ''}</div>` : `<div class="deed-owner">For sale</div>`;
+    const ownerTxt = o.owner >= 0 ? `<div class="deed-owner">${ART.mark(o.owner, 14)}Owned by ${S.players[o.owner].cpu ? S.players[o.owner].name : 'you'}${o.m ? ' (mortgaged)' : ''}</div>` : `<div class="deed-owner">For sale</div>`;
     let rows = '';
     if (sp.type === 'street') {
       const r = sp.rents;
@@ -658,7 +660,7 @@ const UI = (() => {
     return new Promise(res => {
       const n = el('div', 'panel offer');
       const giveTxt = [...gives.map(i => propPill(i)), cash ? `<span class="pill cash">$${cash}</span>` : ''].join('');
-      n.innerHTML = `<div class="panel-title"><span class="dot" style="background:${cpu.color}"></span>${cpu.name} wants a deal</div>
+      n.innerHTML = `<div class="panel-title">${ART.mark(cpu.id, 16)}${cpu.name} wants a deal</div>
         <div class="offer-row"><div class="lbl">You get</div><div class="pills">${giveTxt}</div></div>
         <div class="offer-row"><div class="lbl">You give</div><div class="pills">${gets.map(i => propPill(i)).join('')}</div></div>
         <div class="offer-note">You have ${money(S.players[0].cash)}.</div><div class="deed-btns"></div>`;
@@ -745,7 +747,7 @@ const UI = (() => {
     if (pid === 0 && !S.over && $('#actions .roll, #actions .end')) { openManage(null); return; }
     const n = el('div', 'panel manage');
     const mine = ownedBy(pid);
-    let h = `<div class="panel-title"><span class="dot" style="background:${p.color}"></span>${p.cpu ? p.name : 'You'}<span class="cashtag">Cash ${money(p.cash)}</span></div>`;
+    let h = `<div class="panel-title">${ART.mark(p.id)}${p.cpu ? p.name : 'You'}<span class="cashtag">Cash ${money(p.cash)}</span></div>`;
     h += `<div class="panel-msg">Net worth ${money(netWorth(pid))}${p.jail ? ' &middot; In jail' : ''}${p.gojf.length ? ' &middot; Get Out of Jail Free card' : ''}</div>`;
     if (!mine.length) h += '<div class="empty">No properties yet.</div>';
     h += '<div class="pills wrap">' + mine.map(i => propPill(i) .replace('</span>', `${S.own[i].h ? ' ' + (S.own[i].h === 5 ? '&#x1F3E2;' : '&#x1F3E0;'.repeat(S.own[i].h)) : ''}</span>`)).join('') + '</div><div class="deed-btns"></div>';
@@ -768,7 +770,7 @@ const UI = (() => {
       const me = S.players[0];
       giveCash = Math.min(giveCash, me.cash); getCash = Math.min(getCash, q.cash);
       const mine = ownedBy(0).filter(tradable), theirs = ownedBy(q.id).filter(tradable);
-      let h = `<div class="panel-title">Make a Deal</div><div class="tabs">${others.map(o => `<button class="tab${o.id === q.id ? ' on' : ''}" data-q="${o.id}"><span class="dot" style="background:${o.color}"></span>${o.name}</button>`).join('')}</div>`;
+      let h = `<div class="panel-title">Make a Deal</div><div class="tabs">${others.map(o => `<button class="tab${o.id === q.id ? ' on' : ''}" data-q="${o.id}">${ART.mark(o.id)}${o.name}</button>`).join('')}</div>`;
       if (msg) h += `<div class="panel-msg">${msg}</div>`;
       const pills = (list, sel, side) => list.length ? list.map(i => `<button class="pill sel${sel.has(i) ? ' on' : ''}" data-s="${side}" data-i="${i}" style="--gc:${SPACES[i].type === 'street' ? GROUPS[SPACES[i].group].color : SPACES[i].type === 'park' ? '#2c9a48' : '#6a3fc4'}">${SPACES[i].name}${S.own[i].m ? ' (M)' : ''}</button>`).join('') : '<div class="empty sm">Nothing tradable</div>';
       h += `<div class="tcol"><div class="lbl">You give</div><div class="pills wrap">${pills(mine, mySel, 'me')}</div>
@@ -885,7 +887,7 @@ const UI = (() => {
     const n = el('div', 'panel auction');
     n.innerHTML = `<div class="panel-title">&#x1F528; Auction</div>${STREET_INFO[i] ? `<div class="auc-scene">${ART.scene(STREET_INFO[i].art, sp.name)}</div>` : `<div class="auc-name">${sp.name}</div>`}
       <div class="auc-row"><div><div class="lbl">Price</div><b>$${sp.price}</b></div><div class="auc-bid"><div class="lbl">High bid</div><b class="bidv">No bids</b><small class="leadv"></small></div></div>
-      <div class="auc-bidders">${order.map(q => `<span class="abid" data-q="${q.id}"><span class="dot" style="background:${q.color}"></span>${q.cpu ? q.short || q.name : 'You'}</span>`).join('')}</div>
+      <div class="auc-bidders">${order.map(q => `<span class="abid" data-q="${q.id}">${ART.mark(q.id)}${q.cpu ? q.short || q.name : 'You'}</span>`).join('')}</div>
       <div class="auc-log"></div><div class="deed-btns"></div>`;
     auc = { n, close: openModal(n) };
   }
@@ -1267,7 +1269,7 @@ const UI = (() => {
     const n = el('div', 'panel over');
     n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">${humanWon ? 'You win!' : res[0].p.name + ' wins!'}</div>
       <div class="over-sub">${humanWon ? 'Top slumlord in town.' : 'Better luck next time, landlord.'}</div>
-      <div class="standings">${res.map((r, k) => `<div class="srow${r.p.id === 0 ? ' me' : ''}"><span class="rank">${k + 1}</span><div class="disc sm" style="--pc:${r.p.color}">${ART.token[r.p.token]}</div><span class="sn">${r.p.cpu ? r.p.name : 'You'}</span><span class="sw">${r.p.out ? 'Bankrupt' : money(r.worth)}</span></div>`).join('')}</div>
+      <div class="standings">${res.map((r, k) => `<div class="srow${r.p.id === 0 ? ' me' : ''}"><span class="rank">${k + 1}</span><div class="fig sm">${ART.figurine(r.p.token, r.p.id)}</div><span class="sn">${r.p.cpu ? r.p.name : 'You'}</span><span class="sw">${r.p.out ? 'Bankrupt' : money(r.worth)}</span></div>`).join('')}</div>
       <div class="deed-btns"></div>`;
     openModal(n);
     n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
@@ -1344,7 +1346,7 @@ const UI = (() => {
         <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="t-mode-note">${go ? 'Claim streets, collect rent, fix up the town one chapter at a time. No losing.' : 'Classic rules against CPU landlords. Last one standing wins.'}</div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}
-        <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="disc" style="--pc:${PLAYER_COLORS[0]}">${ART.token[k.id]}</div><span>${k.name}</span></button>`).join('')}</div></div>
+        <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="fig">${ART.figurine(k.id, 0)}</div><span>${k.name}</span></button>`).join('')}</div></div>
         <div class="t-sec row"><div class="t-lbl">${go ? 'Rivals' : 'CPU opponents'}</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
         ${go ? '' : `<div class="t-sec row"><div class="t-lbl">Game length</div><div class="seg">${[['classic', 'Classic'], ['short', 'Short']].map(([k, l]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         <div class="t-sec row"><div class="t-lbl">CPU speed</div><div class="seg">${[['normal', 'Normal'], ['fast', 'Fast'], ['turbo', 'Turbo']].map(([k, l]) => `<button data-speed="${k}" class="${k === speed ? 'on' : ''}">${l}</button>`).join('')}</div></div>`}

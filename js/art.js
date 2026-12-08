@@ -424,3 +424,35 @@ ART.defs = ART.defs.replace('</defs>', `<filter id="fDull" x="-5%" y="-5%" width
     return `<svg viewBox="0 0 160 112" class="lm lv${level}"><rect width="160" height="112" fill="${sky}"/><rect y="100" width="160" height="12" fill="${level ? (level === 1 ? '#8a8a6a' : '#5fb84a') : '#a08b6a'}"/>${body}</svg>`;
   };
 })();
+
+// ---------- player figurines and shape marks ----------
+(() => {
+  const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16) / 255);
+  const mix = (c, t, f) => c.map(v => v + (t - v) * f);
+  const filters = PLAYER_COLORS.map((col, k) => {
+    const c = hex(col), dk = mix(c, 0, 0.62), lt = mix(c, 1, 0.62);
+    const f = ch => `${dk[ch].toFixed(3)} ${c[ch].toFixed(3)} ${lt[ch].toFixed(3)} 1`;
+    return `<filter id="tint${k}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="${f(0)}"/><feFuncG type="table" tableValues="${f(1)}"/><feFuncB type="table" tableValues="${f(2)}"/></feComponentTransfer></filter>`;
+  }).join('');
+  ART.defs = ART.defs.replace('</defs>', filters + '</defs>');
+})();
+// A token painted entirely in player k's color.
+ART.figurine = (tokenId, k) => ART.token[tokenId].replace(/^(<svg[^>]*>)/, `$1<g filter="url(#tint${k})">`).replace(/<\/svg>\s*$/, '</g></svg>');
+// Player k's shape, filled with their color and outlined in white.
+ART.mark = (k, size = 12) => {
+  const c = PLAYER_COLORS[k % PLAYER_COLORS.length], s = PLAYER_SHAPES[k % PLAYER_SHAPES.length];
+  const sh = {
+    circle: '<circle cx="10" cy="10" r="7.5"/>',
+    triangle: '<path d="M10 2 L18.5 17 H1.5 Z"/>',
+    square: '<rect x="3" y="3" width="14" height="14" rx="1"/>',
+    diamond: '<path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/>',
+    star: '<path d="M10 1.5 L12.5 7.3 L18.7 7.6 L13.9 11.6 L15.5 17.7 L10 14.3 L4.5 17.7 L6.1 11.6 L1.3 7.6 L7.5 7.3 Z"/>',
+  }[s];
+  return `<svg class="pmark" viewBox="0 0 20 20" width="${size}" height="${size}"><g fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round">${sh}</g></svg>`;
+};
+// White version of a shape, drawn inside colored ownership strips.
+ART.markWhite = k => {
+  const s = PLAYER_SHAPES[k % PLAYER_SHAPES.length];
+  const sh = { circle: '<circle cx="10" cy="10" r="6"/>', triangle: '<path d="M10 3 L17 16 H3 Z"/>', square: '<rect x="4" y="4" width="12" height="12"/>', diamond: '<path d="M10 2 L18 10 L10 18 L2 10 Z"/>', star: '<path d="M10 1.5 L12.5 7.3 L18.7 7.6 L13.9 11.6 L15.5 17.7 L10 14.3 L4.5 17.7 L6.1 11.6 L1.3 7.6 L7.5 7.3 Z"/>' }[s];
+  return `<svg viewBox="0 0 20 20"><g fill="#fff">${sh}</g></svg>`;
+};

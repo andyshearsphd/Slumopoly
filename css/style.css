@@ -55,7 +55,7 @@ button { font-family: inherit; cursor: pointer; }
 .tile .bld svg { display: block; width: 100%; height: auto; }
 .tile .nm { width: 100%; padding: 6% 4% 0; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; white-space: normal; word-break: keep-all; overflow: hidden; }
 .tile .nm.sm { font-size: .88em; padding-top: 8%; }
-.tile .pr { margin-top: auto; padding-bottom: 14%; font-weight: 800; font-size: .95em; color: #4a3366; }
+.tile .pr { margin-top: auto; padding-bottom: 15%; font-weight: 800; font-size: .95em; color: #4a3366; }
 .tile .ic { width: 70%; margin: 6% auto 0; }
 .tile .ic.big { width: 78%; margin-top: 12%; }
 .tile .ic svg { display: block; width: 100%; height: auto; }
@@ -529,3 +529,21 @@ button { font-family: inherit; cursor: pointer; }
 .chip-name, .chip-cash { line-height: 1.3; }
 
 .title-in.squeeze { transform-origin: 50% 0; }
+
+/* ===== figurine tokens and player shapes ===== */
+.fig { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.fig svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.5px 0 rgba(0,0,0,.45)) drop-shadow(0 3px 3px rgba(0,0,0,.3)); }
+.tok .fig svg { filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.tok-mark { position: absolute; right: -10%; bottom: -6%; width: 38%; height: 38%; }
+.tok-mark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.tok.active .fig svg { animation: figglow 1.4s ease-in-out infinite; }
+@keyframes figglow { 50% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd84a) drop-shadow(0 0 9px #ffd84a); } }
+.chip-tok .fig svg { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.pmark { display: inline-block; vertical-align: -1px; margin-right: 3px; flex: none; }
+.chip-name .pmark { width: 9px; height: 9px; margin-right: 2px; }
+.tok-pick .fig { width: clamp(30px, 5.4svh, 46px); height: clamp(30px, 5.4svh, 46px); }
+.tok-pick.on .fig svg { animation: figglow 1.4s ease-in-out infinite; }
+.fig.sm { width: 28px; height: 28px; flex: none; }
+.tile .own { height: 12%; display: flex; align-items: center; justify-content: center; }
+.tile .own svg { height: 74%; width: auto; display: block; }
+.tile.flip .own { top: 0; bottom: auto; }
