@@ -549,3 +549,9 @@ button { font-family: inherit; cursor: pointer; }
 .tile.flip .own { top: 0; bottom: auto; }
 
 .lm-inc { font-size: 11px; font-weight: 900; color: #16903a; }
+
+.go-rival-lm{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}
+.go-rival-lm .gr-lm{flex:1;min-width:0;background:rgba(255,255,255,.06);border-radius:10px;padding:6px;text-align:center}
+.go-rival-lm .gr-art svg{width:100%;height:auto;display:block;border-radius:6px}
+.go-rival-lm .gr-name{font-size:11px;font-weight:800;margin-top:4px;line-height:1.15}
+.go-rival-lm .gr-lv{font-size:10px;opacity:.75;line-height:1.15}

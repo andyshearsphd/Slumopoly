@@ -8,11 +8,136 @@ function newGoGame(opts) {
   S.rolls = 0; S.nextRival = 4 + rnd(3); S.nextEvent = 10 + rnd(5);
   S.raiseRolls = 0; S.waterRolls = 0; S.evictNext = false;
   S.turn = 0;
-  S.players.forEach(p => { if (p.cpu) { p.offboard = true; p.cash = 1000; p.quiet = 0; } });
+  S.players.forEach(p => { if (p.cpu) { p.offboard = true; p.quiet = 0; goShadowReset(p); } });
   return S;
 }
 
 const goChapter = () => GO_CHAPTERS[S.ch];
+
+// ---------- Rival shadow games ----------
+// Every rival plays its own private copy of GO by the same rules you do: it rolls when you roll,
+// claims streets on its own copy of the board, collects rent, ruins its own copy of the landmarks,
+// and pays taxes, card bills and bail into the one shared Free Parking pot. Land on Free Parking and
+// it scoops the pot, just like you.
+function goShadowReset(r) { r.g = { pos: 0, own: [], lm: [0, 0, 0], water: 0 }; }
+const goRivalHasGroup = (r, gid) => GROUPS[gid].members.every(k => r.g.own.includes(k));
+const goRivalCount = (r, list) => list.filter(i => r.g.own.includes(i)).length;
+
+function goRivalPayout(r, i, dice, opt = {}) {
+  const sp = SPACES[i];
+  if (r.g.water > 0) return 0;
+  if (S.event && S.event.id === 'water' && S.event.street === i) return 0;
+  let amt = 0;
+  if (sp.type === 'street') amt = round10(sp.price * 0.6) * (goRivalHasGroup(r, sp.group) ? 2 : 1);
+  else if (sp.type === 'park') amt = 50 * goRivalCount(r, PARKS) * (opt.double ? 2 : 1);
+  else if (sp.type === 'amenity') amt = dice * (opt.amenity10 || goRivalCount(r, AMENITIES) === 2 ? 20 : 8);
+  return Math.round(amt * eventMult(i) * S.m);
+}
+
+// A rival pays into the shared pot. GO never bankrupts anyone, so they pay what they have.
+function goRivalToPot(r, amt, why) {
+  amt = Math.min(amt, Math.max(0, r.cash));
+  if (amt <= 0) return;
+  r.cash -= amt;
+  S.pot = (S.pot || 0) + amt;
+  UI.money(r, -amt); UI.pot();
+  UI.note(`${ART.mark(r.id)}${r.short || r.name} paid $${amt} to the pot: ${why}.`);
+}
+
+function goRivalMove(r, to) {
+  if (to < r.g.pos) r.cash += mx(S.event && S.event.id === 'fair' ? 300 : 200);
+  r.g.pos = to;
+}
+
+async function goRivalLand(r, dice, opt = {}, depth = 0) {
+  const i = r.g.pos, sp = SPACES[i];
+  const hz = S.hazards[i];
+  if (hz) goRivalToPot(r, mx(hz === 'couch' ? 75 : 50), hz === 'couch' ? 'hauled off a dumped couch' : 'hit a pothole');
+  if (OWNABLE.includes(i)) {
+    if (!r.g.own.includes(i)) {
+      r.g.own.push(i);
+      if (sp.type === 'street' && goRivalHasGroup(r, sp.group)) {
+        r.cash += round10(mx(GROUPS[sp.group].members.reduce((t, k) => t + SPACES[k].price, 0) * 0.5));
+        UI.note(`${ART.mark(r.id)}${r.short || r.name} owns the whole ${GROUPS[sp.group].name} set on their side of town.`);
+      }
+    } else r.cash += goRivalPayout(r, i, dice, opt);
+    return;
+  }
+  switch (sp.type) {
+    case 'tax': goRivalToPot(r, mx(sp.amount), sp.name); break;
+    case 'gotojail': r.g.pos = 10; goRivalToPot(r, mx(50), 'jail bail'); break;
+    case 'free':
+      if (S.pot > 0) await goRivalScoop(r);
+      break;
+    case 'card': {
+      if (depth > 1) break;
+      const cards = DECKS[sp.deck].cards, c = cards[rnd(cards.length)];
+      const why = sp.deck === 'bb' ? 'a Blessing Box bill' : 'a bad scratch-off';
+      switch (c.a) {
+        case 'collect': r.cash += mx(c.amt); break;
+        case 'pay': goRivalToPot(r, mx(c.amt), why); break;
+        case 'payeach': goRivalToPot(r, mx(c.amt) * 2, why); break;
+        case 'birthday': r.cash += mx(c.amt) * 2; break;
+        case 'jail': r.g.pos = 10; goRivalToPot(r, mx(50), 'jail bail'); break;
+        case 'repairs': {
+          const n = r.g.lm.reduce((t, v) => t + v, 0);
+          if (n) goRivalToPot(r, mx(n * c.house), 'forced repairs');
+          break;
+        }
+        case 'advance':
+          goRivalMove(r, c.to);
+          if (c.to !== 0) await goRivalLand(r, dice, {}, depth + 1);
+          break;
+        case 'nearest': {
+          const list = c.kind === 'park' ? PARKS : AMENITIES;
+          let t = list.find(k => k > i); if (t === undefined) t = list[0];
+          goRivalMove(r, t);
+          await goRivalLand(r, dice, c.kind === 'park' ? { double: true } : { amenity10: true }, depth + 1);
+          break;
+        }
+        case 'back':
+          r.g.pos = (i + 40 - c.n) % 40;
+          await goRivalLand(r, dice, {}, depth + 1);
+          break;
+      }
+      break;
+    }
+  }
+}
+
+async function goRivalScoop(r) {
+  const amt = S.pot;
+  S.pot = 0;
+  r.cash += amt;
+  UI.money(r, amt); UI.pot(); SFX.pay();
+  UI.mood('sad');
+  UI.taunt(r, 'potWin');
+  await UI.say(`${r.name} landed on Free Parking across town and scooped the $${amt} pot!`, { hold: 900 });
+}
+
+// Rivals ruin their own copy of the landmarks whenever they can spare the cash.
+function goRivalRuin(r) {
+  const reserve = mx(r.style === 'cautious' ? 300 : r.style === 'aggressive' ? 100 : 200);
+  for (let n = 0; n < 3; n++) {
+    let k = -1;
+    r.g.lm.forEach((v, j) => { if (v < 3 && (k < 0 || v < r.g.lm[k])) k = j; });
+    if (k < 0) return;
+    const cost = mx(GO_COSTS[r.g.lm[k]]);
+    if (r.cash - cost < reserve) return;
+    r.cash -= cost; r.g.lm[k]++;
+  }
+}
+
+async function goRivalRoll(r) {
+  if (!r.g) goShadowReset(r);
+  const a = 1 + rnd(6), b = 1 + rnd(6);
+  r.cash += mx(r.g.lm.reduce((t, v) => t + GO_INCOME[v], 0));
+  goRivalMove(r, (r.g.pos + trainSteps(a + b)) % 40);
+  await goRivalLand(r, a + b);
+  if (a === b) r.cash += mx(25);
+  if (r.g.water > 0) r.g.water--;
+  goRivalRuin(r);
+}
 const goCost = k => (S.lm[k] >= 3 ? 0 : mx(GO_COSTS[S.lm[k]]));
 const goDone = () => S.lm.every(v => v >= 3);
 const goRivals = () => S.players.filter(p => p.cpu && !p.out);
@@ -69,7 +194,7 @@ async function goLand(p, i, dice, opt) {
   }
 }
 
-// Slumlord move effects in GO, where rivals live off the board. Return true if handled.
+// Slumlord move effects in GO, where rivals play their own shadow boards. Return true if handled.
 async function goMoveEffect(p, id, target, who, tn) {
   if (p.cpu) {
     // A rival hitting you.
@@ -103,21 +228,27 @@ async function goMoveEffect(p, id, target, who, tn) {
   // You hitting a rival.
   switch (id) {
     case 'inspector': {
-      const amt = Math.min(target.cash, mx(150));
-      target.cash -= amt; p.cash += amt; UI.money(p, amt); SFX.coin();
-      await UI.say(`The inspector fined ${tn} and you collected the $${amt} reward.`);
+      if (!target.g) goShadowReset(target);
+      let k = -1;
+      target.g.lm.forEach((v, j) => { if (v > 0 && (k < 0 || v > target.g.lm[k])) k = j; });
+      if (k >= 0) {
+        target.g.lm[k]--; SFX.coin();
+        await UI.say(`The inspector forced repairs on ${tn}'s ${goChapter().landmarks[k].name}. It's back to ${GO_LEVELS[target.g.lm[k]]}, and they're making less.`);
+      } else {
+        await UI.say(`Nothing of ${tn}'s to inspect, so they pay a paperwork fine to the pot.`);
+        goRivalToPot(target, mx(100), 'a code inspector fine');
+      }
       return true;
     }
     case 'water':
-      target.quiet = 8; UI.refresh();
-      await UI.say(`${who} shut off ${tn}'s water. They'll leave you alone for a while.`);
+      if (!target.g) goShadowReset(target);
+      target.quiet = 8; target.g.water = 6; UI.refresh();
+      await UI.say(`${who} shut off ${tn}'s water. Their streets pay nothing for a while, and they'll leave you alone.`);
       return true;
-    case 'couch': {
-      const amt = Math.min(target.cash, mx(75));
-      target.cash -= amt; p.cash += amt; UI.money(p, amt); SFX.coin();
-      await UI.say(`${who} dumped a couch on ${tn}'s lawn. They paid you $${amt} to haul it off.`);
+    case 'couch':
+      await UI.say(`${who} dumped a couch on ${tn}'s lawn. They have to pay to haul it off.`);
+      goRivalToPot(target, mx(75), 'hauled off a dumped couch');
       return true;
-    }
     case 'evict':
       target.skip = true; UI.refresh();
       await UI.say(`${tn} is buried in a fake eviction notice. Their next attack is cancelled.`);
@@ -163,7 +294,7 @@ async function goTick() {
   S.rolls++;
   const inc = goIncome();
   if (inc > 0) { P(0).cash += inc; UI.money(P(0), inc); }
-  goRivals().forEach(r => { r.cash += mx(25); if (r.quiet > 0) r.quiet--; });
+  for (const r of goRivals()) { await goRivalRoll(r); if (r.quiet > 0) r.quiet--; }
   if (S.raiseRolls > 0) S.raiseRolls--;
   if (S.waterRolls > 0) S.waterRolls--;
   if (S.event && S.rolls >= S.event.untilRoll) {
@@ -206,12 +337,14 @@ async function goNextChapter() {
   S.event = null; S.raiseRolls = 0; S.waterRolls = 0;
   const me = P(0);
   me.pos = 0; me.jail = false;
+  goRivals().forEach(goShadowReset);
   saveGame();
   await UI.goChapterIntro(finished);
   UI.refresh();
 }
 
 async function runGo() {
+  goRivals().forEach(r => { if (!r.g) goShadowReset(r); });
   UI.refresh();
   UI.setActive(P(0));
   if (S.firstTurn) {

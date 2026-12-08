@@ -603,6 +603,7 @@ async function startEvent(ev) {
   if (id === 'vortex' && S.game === 'go') {
     const lv = S.lm.reduce((t, v) => t + v, 0);
     await charge(P(0), Math.max(1, lv) * mx(20), null, true);
+    goRivals().forEach(r => goRivalToPot(r, Math.max(1, r.g ? r.g.lm.reduce((t, v) => t + v, 0) : 0) * mx(20), 'heating bills'));
     UI.mood('sad');
   } else if (id === 'vortex') {
     for (const q of active()) {

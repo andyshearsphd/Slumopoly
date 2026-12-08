@@ -744,6 +744,7 @@ const UI = (() => {
   function showHoldings(pid) {
     if (!S) return;
     const p = S.players[pid];
+    if (S.game === 'go' && p.cpu) { showGoRival(p); return; }
     if (pid === 0 && !S.over && $('#actions .roll, #actions .end')) { openManage(null); return; }
     const n = el('div', 'panel manage');
     const mine = ownedBy(pid);
@@ -751,6 +752,23 @@ const UI = (() => {
     h += `<div class="panel-msg">Net worth ${money(netWorth(pid))}${p.jail ? ' &middot; In jail' : ''}${p.gojf.length ? ' &middot; Get Out of Jail Free card' : ''}</div>`;
     if (!mine.length) h += '<div class="empty">No properties yet.</div>';
     h += '<div class="pills wrap">' + mine.map(i => propPill(i) .replace('</span>', `${S.own[i].h ? ' ' + (S.own[i].h === 5 ? '&#x1F3E2;' : '&#x1F3E0;'.repeat(S.own[i].h)) : ''}</span>`)).join('') + '</div><div class="deed-btns"></div>';
+    n.innerHTML = h;
+    const close = openModal(n, { sheet: true, dismiss: true });
+    n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
+  }
+
+  // GO: a rival's side of town, so you can see whether you're out-slumlording them.
+  function showGoRival(p) {
+    const g = p.g || { own: [], lm: [0, 0, 0] };
+    const rank = S.players.filter(q => !q.out).sort((a, b) => b.cash - a.cash).findIndex(q => q.id === p.id) + 1;
+    const ch = GO_CHAPTERS[S.ch];
+    const n = el('div', 'panel manage');
+    let h = `<div class="panel-title">${ART.mark(p.id)}${p.name}<span class="cashtag">Cash ${money(p.cash)}</span></div>`;
+    h += `<div class="panel-msg">Number ${rank} of ${S.players.filter(q => !q.out).length} slumlords in town by cash. ${p.name} plays the same game you do on their own side of town.</div>`;
+    h += `<div class="go-rival-lm">${ch.landmarks.map((l, k) => `<div class="gr-lm"><div class="gr-art">${ART.landmark(l.kind, g.lm[k])}</div><div class="gr-name">${l.name}</div><div class="gr-lv">${GO_LEVELS[g.lm[k]]}</div></div>`).join('')}</div>`;
+    h += `<div class="panel-msg">${g.own.length} of ${OWNABLE.length} spots claimed${g.water > 0 ? ' &middot; Water shut off' : ''}</div>`;
+    if (g.own.length) h += '<div class="pills wrap">' + g.own.slice().sort((a, b) => a - b).map(i => propPill(i)).join('') + '</div>';
+    h += '<div class="deed-btns"></div>';
     n.innerHTML = h;
     const close = openModal(n, { sheet: true, dismiss: true });
     n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
@@ -1193,8 +1211,10 @@ const UI = (() => {
       <p><b>Roll as much as you like.</b> There's no losing in GO mode.</p>
       <p><b>Claim streets:</b> landing on a street, park or amenity the first time claims it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.</p>
       <p><b>Ruin:</b> each chapter has three nice landmarks. Spend your cash to enshittify them: Under New Management, then Cutting Corners, then Fully Enshittified. Every level pays you more on every roll. Ruin all three to unlock the next chapter. There are 8 chapters.</p>
-      <p><b>Rivals</b> drop in to trash-talk you and play slumlord moves on you. Their Code Inspector forces repairs, undoing a level. Parks give you move cards to hit back, and a Bribe the Inspector card blocks their next attack.</p>
-      <p><b>Watch out</b> for potholes, couches, taxes and jail. Taxes and fines feed the Free Parking pot, so land there to win it.</p></div><div class="deed-btns"></div>`;
+      <p><b>Rivals</b> play the same game on their own side of town. Every time you roll, they roll too: claiming streets, collecting rent and ruining their own copy of the landmarks. Tap a rival up top to see how badly they're ruining their side.</p>
+      <p><b>They also come after you</b> with slumlord moves. Their Code Inspector forces repairs, undoing a level. Parks give you move cards to hit back, and a Bribe the Inspector card blocks their next attack.</p>
+      <p><b>The Free Parking pot is shared.</b> Everyone's taxes, card bills, bail and fines go in, and the pot carries over between chapters. Whoever lands on Free Parking first, you or a rival, scoops it all.</p>
+      <p><b>Watch out</b> for potholes, couches, taxes and jail.</p></div><div class="deed-btns"></div>`;
     const close = openModal(n, { sheet: true, dismiss: true });
     n.querySelector('.deed-btns').appendChild(btn('Got it', 'primary', () => close()));
   }
@@ -1435,7 +1455,7 @@ const UI = (() => {
 
   return {
     init, wait, say, sayNow, refresh, setActive, focusOn, camReset, rollDice, moveToken, toJail, removeToken,
-    money: moneyFx, pot: potFx, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
+    money: moneyFx, pot: potFx, note: logLine, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
     offerTrade, celebrate, gameOver, toast,
     goPreRoll, goChapterIntro, goFinale,
     auctionOpen, auctionUpdate, auctionAsk, auctionClose, showEvent, showScratch, moveCard, hazardHit, postcard, taunt, mood,
