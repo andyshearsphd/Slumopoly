@@ -253,7 +253,7 @@ async function playTurn(p) {
       break;
     }
     const steps = trainSteps(a + b);
-    if (steps !== a + b) await UI.say(`Train at the crossing! Only ${steps} spaces.`, { quick: true });
+    if (steps !== a + b) await UI.say(`Train at the crossing! The overpass money went to a stadium. Only ${steps} spaces.`, { quick: true });
     await moveSteps(p, steps);
     await landOn(p, a + b);
     if (p.out || p.jail || S.over) break;
@@ -330,7 +330,7 @@ async function collectGo(p) {
   p.cash += amt;
   UI.money(p, amt);
   SFX.coin();
-  await UI.say(fair ? `County Fair Week! Passing GO pays $${amt}.` : (S.game === 'go' ? `Passed GO. Collect $${amt}.` : line('go')), { quick: true });
+  await UI.say(fair ? `County Fair Week! Passing GO pays $${amt}. Jack up the parking.` : (S.game === 'go' ? `Passed GO. Collect $${amt} you did nothing to earn.` : line('go')), { quick: true });
   if (p.skipRepairs) {
     p.skipRepairs = false;
     if (Math.random() < 0.5) {

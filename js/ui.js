@@ -87,7 +87,7 @@ const UI = (() => {
       tileEls[sp.i] = t;
     });
     $('#center').innerHTML = `<div class="go-hud"></div>
-      <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">THE SLUMLORD GAME</div></div>
+      <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">RENT IS DUE</div></div>
       <div class="potpill"><span>FREE PARKING POT</span><b>$0</b></div>
       <div class="deck deck-bb"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_bb}<span>BLESSING BOX</span></div></div>
       <div class="deck deck-so"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_so}<span>SCRATCH-OFF</span></div></div>`;
@@ -1181,7 +1181,7 @@ const UI = (() => {
     SFX.win(); celebrate(true); mood('happy');
     const n = el('div', 'panel over');
     n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">You enshittified the whole town!</div>
-      <div class="over-sub">All 8 chapters ruined in ${S.rolls} rolls. Every fee, every shortcut, every dollar. Top slumlord in town.</div><div class="deed-btns"></div>`;
+      <div class="over-sub">All 8 chapters ruined in ${S.rolls} rolls. Every fee, every shortcut, every dollar. Top slumlord in town. The town will never recover.</div><div class="deed-btns"></div>`;
     openModal(n);
     n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
     sayNow('Congratulations! The whole town is worse, and you are rich.');
@@ -1270,12 +1270,12 @@ const UI = (() => {
     if (humanWon) { SFX.win(); celebrate(true); } else SFX.lose();
     const n = el('div', 'panel over');
     n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">${humanWon ? 'You win!' : res[0].p.name + ' wins!'}</div>
-      <div class="over-sub">${humanWon ? 'Top slumlord in town.' : 'Better luck next time, landlord.'}</div>
+      <div class="over-sub">${humanWon ? 'Top slumlord in town. The town is worse for it.' : 'Evicted. Now you know how it feels.'}</div>
       <div class="standings">${res.map((r, k) => `<div class="srow${r.p.id === 0 ? ' me' : ''}"><span class="rank">${k + 1}</span><div class="fig sm">${ART.figurine(r.p.token, r.p.id)}</div><span class="sn">${r.p.cpu ? r.p.name : 'You'}</span><span class="sw">${r.p.out ? 'Bankrupt' : money(r.worth)}</span></div>`).join('')}</div>
       <div class="deed-btns"></div>`;
     openModal(n);
     n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
-    $('#bubbleText').textContent = humanWon ? 'Congratulations! The town is yours.' : 'Game over!';
+    $('#bubbleText').textContent = humanWon ? 'Congratulations! The town is yours, and so is every dollar in it.' : 'Game over!';
   }
 
   // ---------- menu ----------
@@ -1298,7 +1298,7 @@ const UI = (() => {
   function showHelp() {
     const n = el('div', 'panel help');
     n.innerHTML = `<div class="panel-title">How to Play</div><div class="help-body">
-      <p><b>Goal:</b> be the last landlord standing. Everyone else goes broke.</p>
+      <p><b>Goal:</b> squeeze the town until every other slumlord goes broke. The tenants went broke a long time ago.</p>
       <p><b>Your turn:</b> tap ROLL. Land on an unowned street, park or amenity and you can buy it. Land on someone else's and you pay rent.</p>
       <p><b>Whole sets:</b> own every street in a color group to double its rent and put up <b>rentals</b> (houses). Four rentals become an <b>apartment building</b> (hotel). Build evenly across the group.</p>
       <p><b>Parks</b> charge more the more you own. <b>University Campus</b> and <b>Cultural Center</b> charge 4 times the dice, or 10 times if you own both.</p>
@@ -1344,9 +1344,9 @@ const UI = (() => {
       const go = game === 'go';
       const saved = loadGame(go ? 'go' : 'traditional');
       t.innerHTML = `<div class="title-in">
-        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">THE SLUMLORD PROPERTY GAME</div></div>
+        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">BUY LOW. NEGLECT HIGH.</div></div>
         <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="t-mode-note">${go ? 'Claim streets, collect rent, and enshittify the town one chapter at a time. No losing.' : 'Classic rules against CPU landlords. Last one standing wins.'}</div>
+        <div class="t-mode-note">${go ? 'Claim streets, squeeze rent and ruin the town one neighborhood at a time. No losing.' : 'Classic rules against CPU slumlords. Squeeze them all out of town.'}</div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}
         <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="fig">${ART.figurine(k.id, 0)}</div><span>${k.name}</span></button>`).join('')}</div></div>
         <div class="t-sec row"><div class="t-lbl">${go ? 'Rivals' : 'CPU opponents'}</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>

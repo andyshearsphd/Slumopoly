@@ -40,7 +40,7 @@ async function goLand(p, i, dice, opt) {
     if (sp.type === 'street' && ownsGroup(0, sp.group)) {
       const bonus = round10(mx(GROUPS[sp.group].members.reduce((t, k) => t + SPACES[k].price, 0) * 0.5));
       p.cash += bonus; UI.money(p, bonus); UI.celebrate(); SFX.win();
-      await UI.say(`Whole ${GROUPS[sp.group].name} set! Bonus $${bonus}, and those streets now pay double.`, { hold: 1100 });
+      await UI.say(`Whole ${GROUPS[sp.group].name} set! Bonus $${bonus}, and those streets now pay double. Tenants, start packing.`, { hold: 1100 });
     }
   } else if (S.waterRolls > 0) {
     await UI.say(`Your water is shut off. ${sp.name} pays nothing.`, { quick: true });
@@ -124,7 +124,7 @@ async function goMoveEffect(p, id, target, who, tn) {
       return true;
     case 'raise':
       S.raiseRolls = 5; UI.refresh();
-      await UI.say('You raised the rent. Double payouts for your next 5 rolls!');
+      await UI.say('You raised the rent. Nothing else changed. Double payouts for your next 5 rolls!');
       return true;
   }
   return false;
@@ -216,7 +216,7 @@ async function runGo() {
   UI.setActive(P(0));
   if (S.firstTurn) {
     S.firstTurn = false;
-    await UI.say('Welcome to GO mode! Land on streets to claim them. Land again to collect rent.', { hold: 1300 });
+    await UI.say('Welcome to GO mode! Land on streets to claim them. Land again to bleed them dry.', { hold: 1300 });
     await UI.say(`Now let's ruin ${goChapter().name}. Every landmark you enshittify squeezes out more cash every roll.`, { hold: 1300 });
   }
   const p = P(0);
@@ -238,13 +238,13 @@ async function runGo() {
     const [a, b] = rollDice();
     await UI.rollDice(a, b);
     const steps = trainSteps(a + b);
-    if (steps !== a + b) await UI.say(`Train at the crossing! Only ${steps} spaces.`, { quick: true });
+    if (steps !== a + b) await UI.say(`Train at the crossing! The overpass money went to a stadium. Only ${steps} spaces.`, { quick: true });
     await moveSteps(p, steps);
     await landOn(p, a + b);
     if (a === b && !p.jail) {
       const bonus = mx(25);
       p.cash += bonus; UI.money(p, bonus); SFX.coin();
-      await UI.say(`Doubles bonus: $${bonus}!`, { quick: true });
+      await UI.say(`Doubles bonus: $${bonus}! Straight into your pocket.`, { quick: true });
     }
     await goTick();
     saveGame();

@@ -1,6 +1,6 @@
 # Slumopoly
 
-The slumlord property game. Buy up the main streets of town, put up rentals and apartment buildings, and squeeze rent out of everyone else until they go broke. Your host is the purple hippo.
+Buy low. Neglect high. The slumlord property game: buy up the main streets of town, cram tenants into rentals and apartment buildings, skip every repair, and squeeze the city dry until everyone else goes broke. The town pays for all of it. Your host is the purple hippo.
 
 **Play it:** open `index.html` in any modern browser, or use the GitHub Pages link for this repository.
 
