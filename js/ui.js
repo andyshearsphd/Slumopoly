@@ -1317,6 +1317,20 @@ const UI = (() => {
   }
 
   // ---------- title ----------
+  // Safety net: if the title page is taller than the visible screen, scale it down to fit.
+  function fitTitle() {
+    const t = $('#title'), inner = t && t.querySelector('.title-in');
+    if (!inner || !t.classList.contains('show')) return;
+    inner.style.transform = ''; inner.style.marginBottom = ''; inner.classList.remove('squeeze');
+    const avail = t.clientHeight, need = inner.scrollHeight;
+    if (need > avail + 1) {
+      const s = avail / need;
+      inner.classList.add('squeeze');
+      inner.style.transform = `scale(${s})`;
+      inner.style.marginBottom = `${-(need - avail)}px`;
+    }
+  }
+
   function showTitle() {
     let token = 'jar', cpus = 3, mode = 'classic', speed = 'normal', game = 'traditional';
     try { const pref = JSON.parse(localStorage.getItem('slumopoly_prefs') || '{}'); token = pref.token || token; cpus = pref.cpus || cpus; mode = pref.mode || mode; speed = pref.speed || speed; game = pref.game || game; } catch (e) {}
@@ -1336,7 +1350,7 @@ const UI = (() => {
         <button class="btn primary wide big" id="startBtn">${saved ? 'New Game' : 'Start Game'}</button>
         <div class="t-links"><button class="link" id="helpBtn">How to Play</button><button class="link" id="soundBtn">Sound: ${SFX.on ? 'On' : 'Off'}</button></div>
       </div>`;
-      requestAnimationFrame(() => t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)));
+      requestAnimationFrame(() => { t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)); fitTitle(); });
       const pick = (sel, fn) => t.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { fn(b); SFX.init(); SFX.click(); render(); }));
       pick('[data-t]', b => { token = b.dataset.t; });
       pick('[data-cpus]', b => { cpus = +b.dataset.cpus; });
@@ -1378,7 +1392,7 @@ const UI = (() => {
     $('#hostHippo').innerHTML = ART.hippo();
     $('#bubble').addEventListener('click', () => { if (skipSay) skipSay(); });
     $('#menuBtn').addEventListener('click', () => { SFX.init(); openMenu(); });
-    window.addEventListener('resize', () => { layout(); });
+    window.addEventListener('resize', () => { layout(); fitTitle(); });
     // Keyboard: Enter or Space presses the main button, Esc closes a panel.
     document.addEventListener('keydown', e => {
       if (e.repeat) return;
