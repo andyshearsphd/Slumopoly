@@ -41,8 +41,10 @@ A relaxed, roll-as-much-as-you-like mode. You can't lose.
 - Land on a street, park or amenity once to claim it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.
 - Each chapter has three nice landmarks, and your job is to enshittify them. Spend cash to push each one from Untouched to Under New Management, Cutting Corners and Fully Enshittified. Every level pays you more on every roll. Ruin all three to unlock the next chapter. A rival's Code Inspector forces repairs and undoes a level.
 - Eight chapters: Shedtown, Industry, Southside, Old West End, McGalliard Strip, University Campus, Cultural Center and Downtown. The board resets each chapter, and everything pays (and costs) more as you go.
-- Your rivals stay off the board but drop in to trash-talk you and play slumlord moves on you. Landing on a park gives you a move card to hit back.
-- Potholes, couches, taxes, jail, the Free Parking pot, both card decks and the local events all carry over from Traditional.
+- Your rivals play the same game on their own side of town. Every time you roll, each rival rolls too: they claim streets on their own copy of the board, collect rent, pay taxes and card bills, and ruin their own copy of the landmarks. Nobody competes for streets. Tap a rival's chip to see their side of town.
+- Rivals also drop in to trash-talk you and play slumlord moves on you. Landing on a park gives you a move card to hit back.
+- The Free Parking pot is shared. Everyone's taxes, card bills, bail and fines go in, it carries over between chapters, and whoever lands on Free Parking first, you or a rival, scoops it.
+- Potholes, couches, taxes, jail, both card decks and the local events all carry over from Traditional.
 
 CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, or the button shown during CPU turns.
 
@@ -103,7 +105,7 @@ Plain HTML, CSS and JavaScript with no dependencies or build step. All of the ar
 - `js/data.js`: the board, cards, tokens, street postcards, move cards, events, rival trash talk and the hippo's lines (edit jokes here)
 - `js/art.js`: the hippo and his moods, rival portraits, tokens, street scenes and icons
 - `js/engine.js`: game rules and the CPU players
-- `js/go.js`: GO mode (claiming, payouts, landmarks, chapters, rival attacks)
+- `js/go.js`: GO mode (claiming, payouts, landmarks, chapters, rival shadow games and attacks)
 - `js/ui.js`: board, camera, dice, panels and the title screen
 - `js/audio.js`: sound effects
 
