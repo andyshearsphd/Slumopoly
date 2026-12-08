@@ -136,6 +136,7 @@ const UI = (() => {
   }
 
   function layout() {
+    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px');
     const app = $('#app');
     const W = app.clientWidth, H = app.clientHeight;
     const topH = $('#top').offsetHeight;
@@ -1371,7 +1372,9 @@ const UI = (() => {
     };
     render();
     t.classList.add('show');
-    requestAnimationFrame(() => t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)));
+    requestAnimationFrame(() => { t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)); fitTitle(); });
+    [150, 500, 1200].forEach(ms => setTimeout(fitTitle, ms));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
   }
 
   function start() {
@@ -1393,6 +1396,8 @@ const UI = (() => {
     $('#bubble').addEventListener('click', () => { if (skipSay) skipSay(); });
     $('#menuBtn').addEventListener('click', () => { SFX.init(); openMenu(); });
     window.addEventListener('resize', () => { layout(); fitTitle(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { layout(); fitTitle(); }, 300));
+    window.addEventListener('pageshow', () => { layout(); fitTitle(); });
     // Keyboard: Enter or Space presses the main button, Esc closes a panel.
     document.addEventListener('keydown', e => {
       if (e.repeat) return;
