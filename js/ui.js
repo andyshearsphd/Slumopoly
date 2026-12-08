@@ -484,19 +484,29 @@ const UI = (() => {
   }
 
   // ---------- host speech ----------
-  function logLine(text) {
+  function logLine(text, held) {
     const lg = $('#log');
     if (!lg) return;
     const row = el('div', 'lrow', text);
+    // A held row is what the hippo is saying right now. It stays hidden while it's in his bubble,
+    // and shows up in the log (in its proper place) once he moves on to his next line.
+    if (held) row.classList.add('held');
     lg.appendChild(row);
     while (lg.children.length > 8) lg.firstChild.remove();
-    row.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
+    if (!held) row.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
+  }
+  function releaseHeld() {
+    document.querySelectorAll('#log .lrow.held').forEach(r => {
+      r.classList.remove('held');
+      r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+    });
   }
   const NOLOG = /^(You're up|Your roll|Shake|Roll it|Let's see what|Home sweet|Your own|Just visiting|.*'s turn\.|.* is rolling\.)/;
 
   async function say(text, opt = {}) {
     const bt = $('#bubbleText'), hip = $('#hostHippo');
-    if (!NOLOG.test(text)) logLine(text);
+    releaseHeld();
+    if (!NOLOG.test(text)) logLine(text, true);
     const bubble = $('#bubble');
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
     let skip = false;
@@ -518,7 +528,7 @@ const UI = (() => {
     while (!skip && performance.now() - t0 < hold * speedF()) await sleep(30);
     skipSay = null;
   }
-  function sayNow(text) { $('#bubbleText').textContent = text; }
+  function sayNow(text) { releaseHeld(); $('#bubbleText').textContent = text; }
   function hippoReact() {
     const h = $('#hostHippo');
     h.animate([{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(-6px) scale(.97,1.03)' }, { transform: 'translateY(0) scale(1,1)' }], { duration: 260, easing: 'ease-out' });
