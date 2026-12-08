@@ -87,7 +87,7 @@ const UI = (() => {
       tileEls[sp.i] = t;
     });
     $('#center').innerHTML = `
-      <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">MUNCIE, INDIANA</div></div>
+      <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">THE SLUMLORD GAME</div></div>
       <div class="potpill"><span>FREE PARKING POT</span><b>$0</b></div>
       <div class="deck deck-bb"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_bb}<span>BLESSING BOX</span></div></div>
       <div class="deck deck-so"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_so}<span>SCRATCH-OFF</span></div></div>`;
@@ -104,6 +104,22 @@ const UI = (() => {
     return `<div class="die" id="${id}"><div class="cube">
       <div class="face f1">${pip(1)}</div><div class="face f2">${pip(2)}</div><div class="face f3">${pip(3)}</div>
       <div class="face f4">${pip(4)}</div><div class="face f5">${pip(5)}</div><div class="face f6">${pip(6)}</div></div></div>`;
+  }
+
+  // Shrink an element's font until its text fits its width (never below min px).
+  function fitEl(e, min = 7) {
+    if (!e) return;
+    e.style.fontSize = '';
+    const cw = e.clientWidth;
+    if (!cw) return;
+    let fs = parseFloat(getComputedStyle(e).fontSize);
+    for (let k = 0; k < 12 && e.scrollWidth > cw + 0.5 && fs > min; k++) {
+      fs = Math.max(min, fs * Math.max(0.6, cw / e.scrollWidth) - 0.2);
+      e.style.fontSize = fs + 'px';
+    }
+  }
+  function fitChips() {
+    document.querySelectorAll('.chip-name, .chip-cash').forEach(e => fitEl(e));
   }
 
   function fitText() {
@@ -127,9 +143,19 @@ const UI = (() => {
     document.documentElement.style.setProperty('--B', B + 'px');
     document.documentElement.style.setProperty('--u', u + 'px');
     fitText();
+    fitChips();
     applyCam(false);
+    // Size the hippo to whatever room is left so he never covers the buttons.
+    const host = $('#host'), hh = $('#hostHippo'), pill = $('#roundPill');
+    if (host && hh) {
+      hh.style.height = '0px';
+      requestAnimationFrame(() => {
+        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 2;
+        hh.style.height = Math.max(56, Math.min(200, avail, H * 0.22)) + 'px';
+      });
+    }
     const lb = $('#logBox');
-    if (lb) { lb.style.visibility = ''; requestAnimationFrame(() => { lb.style.visibility = lb.clientHeight < 26 ? 'hidden' : ''; }); }
+    if (lb) { lb.style.visibility = ''; requestAnimationFrame(() => { lb.style.visibility = lb.clientHeight < 18 ? 'hidden' : ''; }); }
   }
 
   // ---------- players & tokens ----------
@@ -152,12 +178,14 @@ const UI = (() => {
       top.appendChild(c);
       chipEls[p.id] = c;
       shownCash[p.id] = p.cash;
+      c.querySelector('.chip-cash').textContent = money(p.cash);
       const t = el('div', 'tok', tokenHTML(p));
       $('#tokens').appendChild(t);
       tokEls[p.id] = t;
       if (p.out) t.classList.add('gone');
     });
     layoutTokens(false);
+    requestAnimationFrame(fitChips);
   }
 
   function placeToken(id, x, y, animate, ms) {
@@ -298,14 +326,18 @@ const UI = (() => {
     if (!chip) return;
     const elc = chip.querySelector('.chip-cash');
     const from = shownCash[id], to = p.cash;
-    if (from === to) { elc.textContent = money(to); return; }
+    if (from === to) { elc.textContent = money(to); fitEl(elc); return; }
     shownCash[id] = to;
+    elc.textContent = money(Math.abs(to) > Math.abs(from) ? to : from);
+    fitEl(elc);
+    const fs = elc.style.fontSize;
     const t0 = performance.now(), d = 500;
     const step = now => {
       const k = Math.min(1, (now - t0) / d);
       const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
       elc.textContent = money(v);
-      if (k < 1) requestAnimationFrame(step);
+      elc.style.fontSize = fs;
+      if (k < 1) requestAnimationFrame(step); else fitEl(elc);
     };
     requestAnimationFrame(step);
   }
@@ -697,6 +729,9 @@ const UI = (() => {
     const others = S.players.filter(q => q.cpu && !q.out);
     if (!others.length) return;
     let q = others[0], mySel = new Set(), theirSel = new Set(), giveCash = 0, getCash = 0;
+    let holdDelay = null, holdTmr = null, holdTicks = 0;
+    const stopHold = () => { clearTimeout(holdDelay); clearInterval(holdTmr); holdDelay = holdTmr = null; };
+    ['pointerup', 'pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, stopHold));
     const n = el('div', 'panel trade');
     let close;
     const render = (msg) => {
@@ -707,9 +742,9 @@ const UI = (() => {
       if (msg) h += `<div class="panel-msg">${msg}</div>`;
       const pills = (list, sel, side) => list.length ? list.map(i => `<button class="pill sel${sel.has(i) ? ' on' : ''}" data-s="${side}" data-i="${i}" style="--gc:${SPACES[i].type === 'street' ? GROUPS[SPACES[i].group].color : SPACES[i].type === 'park' ? '#2c9a48' : '#6a3fc4'}">${SPACES[i].name}${S.own[i].m ? ' (M)' : ''}</button>`).join('') : '<div class="empty sm">Nothing tradable</div>';
       h += `<div class="tcol"><div class="lbl">You give</div><div class="pills wrap">${pills(mine, mySel, 'me')}</div>
-        <div class="cashrow"><span>Cash</span><button class="mini" data-c="g-">&minus;</button><b>$${giveCash}</b><button class="mini" data-c="g+">+</button></div></div>`;
+        <div class="cashrow"><span>Cash</span><button class="mini" data-c="g-">&minus;</button><b class="cash-g">$${giveCash}</b><button class="mini" data-c="g+">+</button></div></div>`;
       h += `<div class="tcol"><div class="lbl">You get from ${q.name}</div><div class="pills wrap">${pills(theirs, theirSel, 'them')}</div>
-        <div class="cashrow"><span>Cash</span><button class="mini" data-c="t-">&minus;</button><b>$${getCash}</b><button class="mini" data-c="t+">+</button></div></div>`;
+        <div class="cashrow"><span>Cash</span><button class="mini" data-c="t-">&minus;</button><b class="cash-t">$${getCash}</b><button class="mini" data-c="t+">+</button></div></div>`;
       h += `<div class="offer-note">Properties in a group with rentals can't be traded.</div><div class="deed-btns"></div>`;
       n.innerHTML = h;
       n.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { q = S.players[+b.dataset.q]; theirSel = new Set(); getCash = 0; render(); }));
@@ -717,24 +752,33 @@ const UI = (() => {
         const i = +b.dataset.i, set = b.dataset.s === 'me' ? mySel : theirSel;
         set.has(i) ? set.delete(i) : set.add(i); SFX.click(); render();
       }));
-      n.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
-        const c = b.dataset.c, step = 10;
+      // Cash steppers: update in place (no re-render), hold to repeat, speed up after a second.
+      const bump = c => {
+        const step = holdTicks > 8 ? 50 : 10;
         if (c === 'g+') giveCash = Math.min(me.cash, giveCash + step);
         if (c === 'g-') giveCash = Math.max(0, giveCash - step);
         if (c === 't+') getCash = Math.min(q.cash, getCash + step);
         if (c === 't-') getCash = Math.max(0, getCash - step);
-        render();
-      }));
-      // hold-to-repeat on cash buttons
+        n.querySelector('.cash-g').textContent = '$' + giveCash;
+        n.querySelector('.cash-t').textContent = '$' + getCash;
+        const pb = n.querySelector('.propose');
+        if (pb) pb.disabled = !mySel.size && !theirSel.size && !giveCash && !getCash;
+        SFX.blip();
+      };
       n.querySelectorAll('[data-c]').forEach(b => {
-        let tmr;
-        b.addEventListener('pointerdown', () => { tmr = setInterval(() => b.click(), 120); });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearInterval(tmr)));
+        b.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          stopHold();
+          holdTicks = 0;
+          bump(b.dataset.c);
+          holdDelay = setTimeout(() => { holdTmr = setInterval(() => { holdTicks++; bump(b.dataset.c); }, 90); }, 380);
+        });
+        b.addEventListener('contextmenu', ev => ev.preventDefault());
       });
       const bx = n.querySelector('.deed-btns');
       bx.appendChild(btn('Cancel', 'ghost', () => close()));
       const empty = !mySel.size && !theirSel.size && !giveCash && !getCash;
-      bx.appendChild(btn('Propose', 'primary', async () => {
+      bx.appendChild(btn('Propose', 'primary propose', async () => {
         const qGives = [...theirSel], qGets = [...mySel];
         const cashToQ = giveCash - getCash;
         const ok = AI.evaluate(q, S.players[0], qGives, qGets, cashToQ);
@@ -752,7 +796,11 @@ const UI = (() => {
       }, empty));
     };
     render();
-    close = openModal(n, { sheet: true, dismiss: true, onClose: () => { if (onClose) onClose(); } });
+    close = openModal(n, { sheet: true, dismiss: true, onClose: () => {
+      stopHold();
+      ['pointerup', 'pointercancel', 'blur'].forEach(ev => window.removeEventListener(ev, stopHold));
+      if (onClose) onClose();
+    } });
   }
 
   // ---------- slumlord move hand ----------
@@ -840,10 +888,10 @@ const UI = (() => {
   async function showEvent(id, text) {
     if (AUTO) return;
     const n = el('div', 'gcard event');
-    n.innerHTML = `<div class="gcard-in"><div class="gcard-head">&#x1F4E2;<span>MUNCIE EVENT</span></div><div class="ev-name">${EVENTS[id].name}</div><div class="gcard-text sm">${text}</div><div class="gcard-btns"></div></div>`;
+    n.innerHTML = `<div class="gcard-in"><div class="gcard-head">&#x1F4E2;<span>LOCAL EVENT</span></div><div class="ev-name">${EVENTS[id].name}</div><div class="gcard-text sm">${text}</div><div class="gcard-btns"></div></div>`;
     const close = openModal(n);
     n.animate([{ transform: 'translateY(-60px) scale(.7)', opacity: 0 }, { transform: 'translateY(6px) scale(1.04)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 550, easing: 'ease-out' });
-    sayNow(`Muncie event: ${EVENTS[id].name}!`);
+    sayNow(`Local event: ${EVENTS[id].name}!`);
     await new Promise(res => {
       const t = setTimeout(done, 4200 * sf(0.5));
       function done() { clearTimeout(t); close(); res(); }
@@ -856,7 +904,7 @@ const UI = (() => {
   async function showScratch(card, p) {
     if (AUTO) return;
     const n = el('div', 'ticket');
-    n.innerHTML = `<div class="ticket-in"><div class="ticket-head"><span>SCRATCH-OFF</span><small>MUNCIE LOTTO</small></div>
+    n.innerHTML = `<div class="ticket-in"><div class="ticket-head"><span>SCRATCH-OFF</span><small>STATE LOTTO</small></div>
       <div class="scratch"><div class="scratch-under">${card.text}</div><canvas></canvas></div>
       <div class="ticket-foot">${p.cpu ? p.name + ' is scratching...' : 'Scratch with your finger!'}</div><div class="gcard-btns"></div></div>`;
     const close = openModal(n);
@@ -1022,12 +1070,12 @@ const UI = (() => {
     if (humanWon) { SFX.win(); celebrate(true); } else SFX.lose();
     const n = el('div', 'panel over');
     n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">${humanWon ? 'You win!' : res[0].p.name + ' wins!'}</div>
-      <div class="over-sub">${humanWon ? 'Top slumlord of Muncie.' : 'Better luck next time, landlord.'}</div>
+      <div class="over-sub">${humanWon ? 'Top slumlord in town.' : 'Better luck next time, landlord.'}</div>
       <div class="standings">${res.map((r, k) => `<div class="srow${r.p.id === 0 ? ' me' : ''}"><span class="rank">${k + 1}</span><div class="disc sm" style="--pc:${r.p.color}">${ART.token[r.p.token]}</div><span class="sn">${r.p.cpu ? r.p.name : 'You'}</span><span class="sw">${r.p.out ? 'Bankrupt' : money(r.worth)}</span></div>`).join('')}</div>
       <div class="deed-btns"></div>`;
     openModal(n);
     n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
-    $('#bubbleText').textContent = humanWon ? 'Congratulations! Muncie is yours.' : 'Game over!';
+    $('#bubbleText').textContent = humanWon ? 'Congratulations! The town is yours.' : 'Game over!';
   }
 
   // ---------- menu ----------
@@ -1053,12 +1101,12 @@ const UI = (() => {
       <p><b>Goal:</b> be the last landlord standing. Everyone else goes broke.</p>
       <p><b>Your turn:</b> tap ROLL. Land on an unowned street, park or amenity and you can buy it. Land on someone else's and you pay rent.</p>
       <p><b>Whole sets:</b> own every street in a color group to double its rent and put up <b>rentals</b> (houses). Four rentals become an <b>apartment building</b> (hotel). Build evenly across the group.</p>
-      <p><b>Parks</b> charge more the more you own. <b>Ball State</b> and <b>Minnetrista</b> charge 4 times the dice, or 10 times if you own both.</p>
+      <p><b>Parks</b> charge more the more you own. <b>University Campus</b> and <b>Cultural Center</b> charge 4 times the dice, or 10 times if you own both.</p>
       <p><b>Blessing Box</b> and <b>Scratch-Off</b> cards can help or hurt. Doubles roll again, but three doubles sends you to jail.</p>
       <p><b>Low on cash?</b> Sell rentals back at half price or mortgage property from the Properties button. Make deals with the Trade button.</p>
       <p><b>Auctions:</b> if anyone passes on a property, everybody bids on it.</p>
       <p><b>Slumlord moves:</b> each park you own deals you a move card every time you pass GO. Play them from the Moves button to mess with your rivals.</p>
-      <p><b>Hazards and events:</b> potholes and dumped couches cost you when you land on them, and a random Muncie event shakes things up every other round.</p>
+      <p><b>Hazards and events:</b> potholes and dumped couches cost you when you land on them, and a random local event shakes things up every other round.</p>
       <p><b>Free Parking pot:</b> taxes, card bills and jail bail go into a pot in the middle of the board. Land on Free Parking to win it all.</p>
       <p><b>Short game:</b> ends at the first bankruptcy or after 20 rounds. Richest net worth wins.</p>
       <p>Tap any space on the board to see its deed. Tap a player at the top to see what they own.</p></div><div class="deed-btns"></div>`;
@@ -1081,7 +1129,7 @@ const UI = (() => {
     const t = $('#title');
     const render = () => {
       t.innerHTML = `<div class="title-in">
-        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">THE MUNCIE, INDIANA PROPERTY GAME</div></div>
+        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">THE SLUMLORD PROPERTY GAME</div></div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue Game <small>Round ${saved.round}</small></button>` : ''}
         <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="disc" style="--pc:${PLAYER_COLORS[0]}">${ART.token[k.id]}</div><span>${k.name}</span></button>`).join('')}</div></div>
         <div class="t-sec row"><div class="t-lbl">CPU opponents</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
@@ -1090,6 +1138,7 @@ const UI = (() => {
         <button class="btn primary wide big" id="startBtn">${saved ? 'New Game' : 'Start Game'}</button>
         <div class="t-links"><button class="link" id="helpBtn">How to Play</button><button class="link" id="soundBtn">Sound: ${SFX.on ? 'On' : 'Off'}</button></div>
       </div>`;
+      requestAnimationFrame(() => t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)));
       t.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { token = b.dataset.t; SFX.init(); SFX.click(); render(); }));
       t.querySelectorAll('[data-cpus]').forEach(b => b.addEventListener('click', () => { cpus = +b.dataset.cpus; SFX.init(); SFX.click(); render(); }));
       t.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; SFX.init(); SFX.click(); render(); }));
@@ -1108,6 +1157,7 @@ const UI = (() => {
     };
     render();
     t.classList.add('show');
+    requestAnimationFrame(() => t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)));
   }
 
   function start() {
@@ -1155,6 +1205,9 @@ const UI = (() => {
     S.players[0].cpu = true; S.players[0].style = 'balanced'; S.players[0].name = 'Bot';
     start();
   }
+
+  // Debug hooks used by automated layout checks.
+  window.__UI = { showDeed, openManage, openTrade, openHand, showHelp, openMenu, gameOver, showCard, showScratch, showEvent, offerTrade, auctionOpen, auctionUpdate, auctionClose, moveCard, postcard, taunt, layout, camReset };
 
   return {
     init, wait, say, sayNow, refresh, setActive, focusOn, camReset, rollDice, moveToken, toJail, removeToken,

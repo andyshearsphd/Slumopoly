@@ -56,7 +56,7 @@ ART.defs = `
   </linearGradient>
 </defs></svg>`;
 
-// The host: the Muncie purple hippo, in a smooth vector style.
+// The host: the purple hippo, in a smooth vector style.
 ART.hippo = () => `
 <svg class="hippo" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="100" cy="224" rx="70" ry="7" fill="rgba(0,0,0,.25)"/>
@@ -323,7 +323,7 @@ ART.defs = ART.defs.replace('</defs>', `<pattern id="gPlaid" width="10" height="
     <rect width="320" height="134" fill="url(#sky_${kind})"/><circle cx="285" cy="24" r="12" fill="#fff6b0"/>
     <ellipse cx="60" cy="26" rx="22" ry="7" fill="#fff" opacity=".85"/><ellipse cx="200" cy="18" rx="28" ry="8" fill="#fff" opacity=".7"/>
     ${(K[kind] || K.cottage)()}
-    <g transform="translate(8 8)"><rect x="0" y="0" width="${Math.max(60, name.length * 7 + 14)}" height="18" rx="3" fill="#1f7a3a" stroke="#fff" stroke-width="2"/><text x="${Math.max(60, name.length * 7 + 14) / 2}" y="13" text-anchor="middle" font-family="Arial,Helvetica" font-weight="bold" font-size="11" fill="#fff">${name.toUpperCase()}</text></g>
+    <g transform="translate(8 30)"><rect x="0" y="0" width="${Math.min(200, Math.max(60, name.length * 7 + 16))}" height="18" rx="3" fill="#1f7a3a" stroke="#fff" stroke-width="2"/><text x="${Math.min(200, Math.max(60, name.length * 7 + 16)) / 2}" y="13" text-anchor="middle" font-family="Arial,Helvetica" font-weight="bold" font-size="11" fill="#fff" textLength="${Math.min(200, Math.max(60, name.length * 7 + 16)) - 12}" lengthAdjust="spacingAndGlyphs">${name.toUpperCase()}</text></g>
   </svg>`;
 })();
 

@@ -1,6 +1,6 @@
 # Slumopoly
 
-The Muncie, Indiana property game. Buy up Muncie's main streets, put up rentals and apartment buildings, and squeeze rent out of everyone else until they go broke. Your host is the purple hippo.
+The slumlord property game. Buy up the main streets of town, put up rentals and apartment buildings, and squeeze rent out of everyone else until they go broke. Your host is the purple hippo.
 
 **Play it:** open `index.html` in any modern browser, or use the GitHub Pages link for this repository.
 
@@ -11,12 +11,12 @@ The Muncie, Indiana property game. Buy up Muncie's main streets, put up rentals 
 - You play against 2 to 4 CPU rivals: Sammy Slumlord, Big Bubba, Devil Dan and Aunt Brenda. Everyone starts with $1,500, and your rivals trash-talk you the whole way.
 - Roll, move, and buy the streets, parks and cultural amenities you land on. Land on someone else's and you pay rent.
 - Own a whole color group to double its rent and start building. Rentals go up evenly across the group, and four rentals become an apartment building.
-- Parks charge more the more of them you own. Ball State University and Minnetrista charge 4 times the dice, or 10 times if you own both.
-- Blessing Box and Scratch-Off cards are Muncie jokes that help or hurt. Scratch-Off cards come on real tickets you scratch with your finger.
+- Parks charge more the more of them you own. University Campus and the Cultural Center charge 4 times the dice, or 10 times if you own both.
+- Blessing Box and Scratch-Off cards are local jokes that help or hurt. Scratch-Off cards come on real tickets you scratch with your finger.
 - Pass on a property and it goes to a live auction. Everyone bids, you included.
 - Every park you own deals you a slumlord move card each time you pass GO: Call the Code Inspector, Poach Their Tenants, Bribe the Inspector, Raise the Rent, Shut Off Their Water, Dump a Couch, Skip Repairs and Fake Eviction Notice.
 - Potholes and dumped couches sit on the board and cost whoever lands on them.
-- Every other round from round 3, a random Muncie event shakes things up: BSU Move-In Week, Train at the Crossing, Black Friday, Pothole Season, Polar Vortex, County Fair Week, Tax Refund Season or Water Main Break.
+- Every other round from round 3, a random local event shakes things up: BSU Move-In Week, Train at the Crossing, Black Friday, Pothole Season, Polar Vortex, County Fair Week, Tax Refund Season or Water Main Break.
 - Land on a street and you get a postcard of it with a joke about the place.
 - Taxes, card bills and jail bail go into the Free Parking pot. Land on Free Parking to win it.
 - Short on cash? Sell rentals back at half price or mortgage property. If you still can't pay, you're bankrupt.
@@ -50,7 +50,7 @@ CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, o
 | Dark Blue | Wheeling Ave, McGalliard Rd |
 
 - **Parks:** McCulloch Park, Heekin Park, Westside Park and Prairie Creek Reservoir
-- **Cultural amenities:** Ball State University and Minnetrista
+- **Cultural amenities:** University Campus and Cultural Center
 - **Taxes:** Sewer Bill ($200) and Payday Loan Fee ($100)
 - **Tokens:** Ball canning jar, cardinal, shopping cart, basketball, pizza box, pickup truck, corn cob and freight train
 
@@ -63,8 +63,8 @@ CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, o
 | ![A Blessing Box card](screenshots/card.png) | ![A CPU trade offer](screenshots/offer.png) |
 | A Blessing Box card | A CPU landlord wants to make a deal |
 | ![An auction](screenshots/auction.png) | ![Slumlord move cards](screenshots/moves.png) |
-| Live auction for Minnetrista | Your slumlord move cards |
-| ![A Muncie event](screenshots/event.png) | |
+| A live auction | Your slumlord move cards |
+| ![A local event](screenshots/event.png) | |
 | Black Friday hits McGalliard | |
 
 ## House rules
@@ -86,4 +86,4 @@ Plain HTML, CSS and JavaScript with no dependencies or build step. All of the ar
 
 To run a fast all-CPU test game, open `index.html?auto`.
 
-Slumopoly is a fan-made parody and is not affiliated with any board game publisher. Muncie streets and landmarks are used for fun, and the CPU landlords are fictional.
+Slumopoly is a fan-made parody and is not affiliated with any board game publisher. Street names are used for fun, and the CPU landlords are fictional.

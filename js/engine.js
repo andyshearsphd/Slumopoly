@@ -556,7 +556,7 @@ async function playMove(p, idx, target) {
   UI.refresh();
 }
 
-// ---------- Muncie events ----------
+// ---------- local events ----------
 async function roundStart() {
   if (S.event && S.round > S.event.until) {
     await UI.say(`${EVENTS[S.event.id].name} is over.`, { quick: true });

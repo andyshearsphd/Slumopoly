@@ -29,7 +29,7 @@ const SPACES = [
   st('Memorial Dr', 'Memorial', 'lblue', 120, [8, 40, 100, 300, 450, 600]),
   { type: 'jail', name: 'Jail', short: 'Jail' },
   st('Hackley St', 'Hackley', 'pink', 140, [10, 50, 150, 450, 625, 750]),
-  { type: 'amenity', name: 'Ball State University', short: 'Ball State', price: 150 },
+  { type: 'amenity', name: 'University Campus', short: 'University Campus', price: 150 },
   st('Kilgore Ave', 'Kilgore', 'pink', 140, [10, 50, 150, 450, 625, 750]),
   st('Broadway Ave', 'Broadway', 'pink', 160, [12, 60, 180, 500, 700, 900]),
   { type: 'park', name: 'Heekin Park', short: 'Heekin Park', price: 200 },
@@ -45,7 +45,7 @@ const SPACES = [
   { type: 'park', name: 'Westside Park', short: 'Westside Park', price: 200 },
   st('Tillotson Ave', 'Tillotson', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
   st('Bethel Ave', 'Bethel', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
-  { type: 'amenity', name: 'Minnetrista', short: 'Minnetrista', price: 150 },
+  { type: 'amenity', name: 'Cultural Center', short: 'Cultural Center', price: 150 },
   st('White River Blvd', 'White River', 'yellow', 280, [24, 120, 360, 850, 1025, 1200]),
   { type: 'gotojail', name: 'Go To Jail', short: 'Go To Jail' },
   st('Riverside Ave', 'Riverside', 'green', 300, [26, 130, 390, 900, 1100, 1275]),
@@ -82,7 +82,7 @@ const DECKS = {
       { text: "It's your birthday. Every player chips in $10 for pizza.", a: 'birthday', amt: 10 },
       { text: "Found Grandma's cash in the freezer. Collect $100.", a: 'collect', amt: 100 },
       { text: 'IU Health Ball Memorial bill. Pay $100.', a: 'pay', amt: 100 },
-      { text: 'Muncie Central band fees. Pay $50.', a: 'pay', amt: 50 },
+      { text: 'Marching band fees. Pay $50.', a: 'pay', amt: 50 },
       { text: "Jumped a stranger's car in the Walmart lot. Collect $25.", a: 'collect', amt: 25 },
       { text: 'The city patched the potholes and sent you the bill. Pay $40 per rental, $115 per apartment building.', a: 'repairs', house: 40, hotel: 115 },
       { text: 'Second place in the county fair pie contest. Collect $10.', a: 'collect', amt: 10 },
@@ -150,8 +150,8 @@ const CPU_PEOPLE = [
 ];
 
 const LINES = {
-  welcome: ["Welcome to Slumopoly! I'm your host. Let's get rich off Muncie rent."],
-  yourTurn: ['Your roll, landlord.', 'Shake those dice.', "You're up.", "Let's see what Muncie has for you.", 'Roll it!'],
+  welcome: ["Welcome to Slumopoly! I'm your host. Let's get rich off rent."],
+  yourTurn: ['Your roll, landlord.', 'Shake those dice.', "You're up.", "Let's see what the dice have for you.", 'Roll it!'],
   doubles: ['Doubles! Roll again.', 'Doubles! Go again.'],
   go: ['Passed GO. Collect $200.', 'Payday! $200 from GO.'],
   buyAsk: ['{name} is up for grabs. ${price}.', '{name}. ${price}. Want it?'],
@@ -164,7 +164,7 @@ const LINES = {
   jailOut: ['Out on the streets again.', 'Free! Act natural.'],
   jailStay: ['No doubles. Still in jail.', 'Still locked up.'],
   visit: ['Just visiting the jail. Wave hi.'],
-  free: ['Free Parking, but the pot is empty. In Muncie, parking is free anyway.', 'Free Parking. The pot is empty. Take a breather.'],
+  free: ['Free Parking, but the pot is empty. Parking around here is free anyway.', 'Free Parking. The pot is empty. Take a breather.'],
   sewer: ['Sewer Bill! Pay $200.'],
   payday: ['Payday Loan Fee. Pay $100. The interest is the real slumlord.'],
   dicks: ['Heh. Dicks Street.', 'Dicks Street. Every time.'],
@@ -228,9 +228,9 @@ const MOVES = {
 };
 const MOVE_IDS = Object.keys(MOVES);
 
-// Random Muncie events. One starts every other round from round 3.
+// Random local events. One starts every other round from round 3.
 const EVENTS = {
-  bsu: { name: 'BSU Move-In Week', text: 'Ball State is back! University Ave, Riverside Ave and Ball State University pay triple rent this round.' },
+  bsu: { name: 'BSU Move-In Week', text: 'The students are back! University Ave, Riverside Ave and University Campus pay triple rent this round.' },
   train: { name: 'Train at the Crossing', text: 'A freight train is blocking everything. Every move is cut in half this round.' },
   friday: { name: 'Black Friday', text: 'Shoppers everywhere! McGalliard Rd and Wheeling Ave pay double rent this round.' },
   potholes: { name: 'Pothole Season', text: 'The roads are falling apart. Five new potholes just opened up.' },
@@ -254,7 +254,7 @@ const TAUNTS = {
     set: ['Whole set. You can start paying me now.'],
     auction: ['Sold, to the man with the nicest suit.'],
     blocked: ['Bribes? Amateur. I respect it.'],
-    win: ['Muncie belongs to Sammy Slumlord.'],
+    win: ['This whole town belongs to Sammy Slumlord.'],
   },
   bubba: {
     buy: ["Hoo-wee! I'm a landowner now!", "Gonna park my truck right on the lawn."],
@@ -273,12 +273,12 @@ const TAUNTS = {
     rentIn: ['Delicious.', 'Your suffering is noted and appreciated.'],
     rentOut: ['This will not be forgotten.', 'I will remember this at your permit hearing.'],
     youJail: ["Welcome to my house. I'll lose the paperwork."],
-    attack: ['City Hall regrets nothing.', 'Muncie is MY town.'],
+    attack: ['City Hall regrets nothing.', 'This is MY town.'],
     hit: ['Bold. Foolish, but bold.', 'You will regret that.'],
     set: ['The whole block bows to Devil Dan.'],
     auction: ['The house always wins. I am the house.'],
     blocked: ['Who approved that bribe? Find them.'],
-    win: ['All of Muncie, mine at last.'],
+    win: ['The whole town, mine at last.'],
   },
   brenda: {
     buy: ["Well, I'm just going to take this one, hon.", 'Isn\'t this cute? Mine.'],
