@@ -505,8 +505,7 @@ const UI = (() => {
 
   async function say(text, opt = {}) {
     const bt = $('#bubbleText'), hip = $('#hostHippo');
-    releaseHeld();
-    if (!NOLOG.test(text)) logLine(text, true);
+    // The hippo's lines live only in his bubble. The log is just turns, rival trash talk and rival notes.
     const bubble = $('#bubble');
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
     let skip = false;
@@ -528,7 +527,7 @@ const UI = (() => {
     while (!skip && performance.now() - t0 < hold * speedF()) await sleep(30);
     skipSay = null;
   }
-  function sayNow(text) { releaseHeld(); $('#bubbleText').textContent = text; }
+  function sayNow(text) { $('#bubbleText').textContent = text; }
   function hippoReact() {
     const h = $('#hostHippo');
     h.animate([{ transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(-6px) scale(.97,1.03)' }, { transform: 'translateY(0) scale(1,1)' }], { duration: 260, easing: 'ease-out' });
