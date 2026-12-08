@@ -230,7 +230,7 @@ const MOVE_IDS = Object.keys(MOVES);
 
 // Random local events. One starts every other round from round 3.
 const EVENTS = {
-  bsu: { name: 'BSU Move-In Week', text: 'The students are back! University Ave, Riverside Ave and University Campus pay triple rent this round.' },
+  bsu: { name: 'Campus Move-In Week', text: 'The students are back! University Ave, Riverside Ave and University Campus pay triple rent this round.' },
   train: { name: 'Train at the Crossing', text: 'A freight train is blocking everything. Every move is cut in half this round.' },
   friday: { name: 'Black Friday', text: 'Shoppers everywhere! McGalliard Rd and Wheeling Ave pay double rent this round.' },
   potholes: { name: 'Pothole Season', text: 'The roads are falling apart. Five new potholes just opened up.' },

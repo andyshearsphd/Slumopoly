@@ -16,7 +16,7 @@ The slumlord property game. Buy up the main streets of town, put up rentals and 
 - Pass on a property and it goes to a live auction. Everyone bids, you included.
 - Every park you own deals you a slumlord move card each time you pass GO: Call the Code Inspector, Poach Their Tenants, Bribe the Inspector, Raise the Rent, Shut Off Their Water, Dump a Couch, Skip Repairs and Fake Eviction Notice.
 - Potholes and dumped couches sit on the board and cost whoever lands on them.
-- Every other round from round 3, a random local event shakes things up: BSU Move-In Week, Train at the Crossing, Black Friday, Pothole Season, Polar Vortex, County Fair Week, Tax Refund Season or Water Main Break.
+- Every other round from round 3, a random local event shakes things up: Campus Move-In Week, Train at the Crossing, Black Friday, Pothole Season, Polar Vortex, County Fair Week, Tax Refund Season or Water Main Break.
 - Land on a street and you get a postcard of it with a joke about the place.
 - Taxes, card bills and jail bail go into the Free Parking pot. Land on Free Parking to win it.
 - Short on cash? Sell rentals back at half price or mortgage property. If you still can't pay, you're bankrupt.
