@@ -4,6 +4,11 @@
 let S = null; // game state (JSON-safe)
 
 const SAVE_KEY = 'slumopoly_save_v1';
+const GO_SAVE_KEY = 'slumopoly_go_v1';
+const saveKey = kind => (kind === 'go' ? GO_SAVE_KEY : SAVE_KEY);
+// Money multiplier: GO chapters scale every amount up; Traditional is always 1.
+const mult = () => (S && S.game === 'go' ? S.m : 1);
+const mx = v => Math.round(v * mult());
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const round10 = v => Math.round(v / 10) * 10;
@@ -60,9 +65,9 @@ function addPotholes(n) {
   spots.slice(0, n).forEach(i => { S.hazards[i] = 'pothole'; });
 }
 
-function saveGame() { try { if (S && !S.over) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
-function loadGame() { try { const t = localStorage.getItem(SAVE_KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
-function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function saveGame() { try { if (S && !S.over) localStorage.setItem(saveKey(S.game), JSON.stringify(S)); } catch (e) {} }
+function loadGame(kind) { try { const t = localStorage.getItem(saveKey(kind)); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function clearSave(kind) { try { localStorage.removeItem(saveKey(kind || (S && S.game))); } catch (e) {} }
 
 // ---------- property helpers ----------
 const P = id => S.players[id];
@@ -169,6 +174,7 @@ function tradable(i) {
 
 // ---------- turn flow ----------
 async function runGame() {
+  if (S.game === 'go') return runGo();
   UI.refresh();
   if (S.firstTurn) {
     S.firstTurn = false;
@@ -277,8 +283,8 @@ async function jailTurn(p) {
     return 'free';
   }
   if (choice === 'pay') {
-    await UI.say(`${p.cpu ? p.name + ' pays' : 'You pay'} $50 bail.`, { quick: true });
-    if (!(await charge(p, 50, null, true))) return 'out';
+    await UI.say(`${p.cpu ? p.name + ' pays' : 'You pay'} $${mx(50)} bail.`, { quick: true });
+    if (!(await charge(p, mx(50), null, true))) return 'out';
     p.jail = false; p.jailTurns = 0;
     UI.refresh();
     return 'free';
@@ -293,8 +299,8 @@ async function jailTurn(p) {
     return 'moved';
   }
   if (p.jailTurns >= 3) {
-    await UI.say('Third strike. Pay $50 bail and go.');
-    if (!(await charge(p, 50, null, true))) return 'out';
+    await UI.say(`Third strike. Pay $${mx(50)} bail and go.`);
+    if (!(await charge(p, mx(50), null, true))) return 'out';
     p.jail = false; p.jailTurns = 0;
     await moveSteps(p, trainSteps(a + b));
     await landOn(p, a + b);
@@ -318,20 +324,21 @@ async function moveTo(p, target) {
   await moveSteps(p, n);
 }
 async function collectGo(p) {
-  const amt = S.event && S.event.id === 'fair' ? 300 : 200;
+  const fair = S.event && S.event.id === 'fair';
+  const amt = mx(fair ? 300 : 200);
   p.cash += amt;
   UI.money(p, amt);
   SFX.coin();
-  await UI.say(amt === 300 ? 'County Fair Week! Passing GO pays $300.' : line('go'), { quick: true });
+  await UI.say(fair ? `County Fair Week! Passing GO pays $${amt}.` : (S.game === 'go' ? `Passed GO. Collect $${amt}.` : line('go')), { quick: true });
   if (p.skipRepairs) {
     p.skipRepairs = false;
     if (Math.random() < 0.5) {
-      await UI.say(`The city caught those skipped repairs. ${p.cpu ? p.name + ' pays' : 'You pay'} a $250 fine to the pot.`);
+      await UI.say(`The city caught those skipped repairs. ${p.cpu ? p.name + ' pays' : 'You pay'} a $${mx(250)} fine to the pot.`);
       if (!p.cpu) UI.mood('shock');
-      if (!(await charge(p, 250, null, true))) return;
+      if (!(await charge(p, mx(250), null, true))) return;
     } else await UI.say(`${p.cpu ? p.name + ' got' : 'You got'} away with skipping repairs. This time.`, { quick: true });
   }
-  const parks = countType(p.id, PARKS);
+  const parks = S.game === 'go' ? 0 : countType(p.id, PARKS);
   const deal = Math.min(parks, 5 - p.moves.length);
   if (deal > 0) {
     for (let k = 0; k < deal; k++) p.moves.push(MOVE_IDS[rnd(MOVE_IDS.length)]);
@@ -361,7 +368,7 @@ async function landOn(p, dice, opt = {}) {
     UI.hazardHit(p.pos, hz);
     await UI.say(line(hz), { quick: true });
     if (!p.cpu) UI.mood('shock');
-    if (!(await charge(p, hz === 'couch' ? 75 : 50, null, true))) return;
+    if (!(await charge(p, mx(hz === 'couch' ? 75 : 50), null, true))) return;
     UI.refresh();
   }
   if (sp.type === 'street' && !opt.noCard) UI.postcard(sp.i);
@@ -371,8 +378,8 @@ async function landOn(p, dice, opt = {}) {
     case 'card':
       await drawCard(p, sp.deck); break;
     case 'tax':
-      await UI.say(sp.amount === 200 ? line('sewer') : line('payday'));
-      await charge(p, sp.amount, null, true); break;
+      await UI.say(S.game === 'go' ? `${sp.name}! Pay $${mx(sp.amount)} to the pot.` : (sp.amount === 200 ? line('sewer') : line('payday')));
+      await charge(p, mx(sp.amount), null, true); break;
     case 'gotojail':
       await UI.say(line('jail'));
       await sendToJail(p); break;
@@ -394,6 +401,7 @@ async function landOn(p, dice, opt = {}) {
 }
 
 async function landOwnable(p, i, dice, opt) {
+  if (S.game === 'go') return goLand(p, i, dice, opt || {});
   const sp = SPACES[i], o = S.own[i];
   if (i === 16) await UI.say(line('dicks'), { quick: true });
   if (o.owner < 0) {
@@ -503,6 +511,7 @@ async function playMove(p, idx, target) {
     if (!p.cpu && target.cpu) UI.taunt(target, 'hit');
   }
   const tn = target ? (target.cpu ? target.name : 'you') : '';
+  if (S.game === 'go' && await goMoveEffect(p, id, target, who, tn)) { UI.refresh(); return; }
   switch (id) {
     case 'inspector': {
       const built = ownedBy(target.id).filter(i => S.own[i].h > 0).sort((a, b) => S.own[b].h - S.own[a].h);
@@ -544,9 +553,9 @@ async function playMove(p, idx, target) {
       break;
     }
     case 'repairs':
-      p.cash += 150; p.skipRepairs = true;
-      UI.money(p, 150); SFX.coin(); UI.refresh();
-      await UI.say(`${who} skipped the repairs and pocketed $150. Hope the city doesn't notice.`);
+      p.cash += mx(150); p.skipRepairs = true;
+      UI.money(p, mx(150)); SFX.coin(); UI.refresh();
+      await UI.say(`${who} skipped the repairs and pocketed $${mx(150)}. Hope the city doesn't notice.`);
       break;
     case 'evict':
       target.skip = true; UI.refresh();
@@ -573,15 +582,28 @@ async function roundStart() {
     const list = owned.length ? owned : all;
     ev.street = list[rnd(list.length)];
   }
+  await startEvent(ev);
+}
+
+async function startEvent(ev) {
+  const id = ev.id;
   S.event = ev; S.lastEvent = id;
   UI.refresh();
-  await UI.showEvent(id, EVENTS[id].text.replace('{street}', ev.street !== undefined ? SPACES[ev.street].name : ''));
+  let text = EVENTS[id].text.replace('{street}', ev.street !== undefined ? SPACES[ev.street].name : '');
+  if (S.game === 'go') text = text.replace('this round', 'for a while').replace('for two rounds', 'for a while')
+    .replace(/\$(\d+)/g, (m, v) => '$' + mx(+v));
+  if (S.game === 'go' && id === 'vortex') text = `Space heaters on full blast! Pay $${mx(20)} for every landmark level you've built, or $${mx(20)} if you have none.`;
+  await UI.showEvent(id, text);
   if (id === 'potholes') { addPotholes(5); UI.refresh(); }
   if (id === 'refund') {
-    active().forEach(q => { q.cash += 100; UI.money(q, 100); });
+    active().forEach(q => { q.cash += mx(100); UI.money(q, mx(100)); });
     SFX.coin(); UI.mood('happy'); UI.refresh();
   }
-  if (id === 'vortex') {
+  if (id === 'vortex' && S.game === 'go') {
+    const lv = S.lm.reduce((t, v) => t + v, 0);
+    await charge(P(0), Math.max(1, lv) * mx(20), null, true);
+    UI.mood('sad');
+  } else if (id === 'vortex') {
     for (const q of active()) {
       let n = 0, h = 0;
       ownedBy(q.id).forEach(i => { const v = S.own[i].h; if (v === 5) h++; else n += v; });
@@ -595,6 +617,11 @@ async function roundStart() {
 // toPot: money paid to the bank for taxes, fines, card bills and bail goes into the Free Parking pot.
 async function charge(p, amt, creditor, toPot) {
   if (amt <= 0) return true;
+  if (S.game === 'go' && p.cash < amt) {
+    amt = Math.max(0, p.cash);
+    if (!p.cpu) await UI.say(`You're short, so you scrape together $${amt}.`, { quick: true });
+    if (amt <= 0) return true;
+  }
   if (p.cash < amt) {
     if (p.cpu) { AI.raise(p, amt); UI.refresh(); }
     else await UI.raiseFunds(p, amt, creditor);
@@ -658,9 +685,9 @@ async function applyCard(p, c, deck, ci) {
       if (c.to !== 0) await landOn(p, S.lastDice[0] + S.lastDice[1]);
       break;
     case 'collect':
-      p.cash += c.amt; UI.money(p, c.amt); SFX.coin(); break;
+      p.cash += mx(c.amt); UI.money(p, mx(c.amt)); SFX.coin(); break;
     case 'pay':
-      await charge(p, c.amt, null, true); break;
+      await charge(p, mx(c.amt), null, true); break;
     case 'gojf':
       p.gojf.push({ deck, ci }); break;
     case 'move':
@@ -670,15 +697,16 @@ async function applyCard(p, c, deck, ci) {
     case 'jail':
       await sendToJail(p); break;
     case 'birthday':
-      for (const q of active()) { if (q.id !== p.id) await charge(q, c.amt, p); }
+      for (const q of active()) { if (q.id !== p.id) await charge(q, mx(c.amt), p); }
       break;
     case 'payeach':
-      for (const q of active()) { if (q.id !== p.id && !p.out) await charge(p, c.amt, q); }
+      for (const q of active()) { if (q.id !== p.id && !p.out) await charge(p, mx(c.amt), q); }
       break;
     case 'repairs': {
       let n = 0, h = 0;
       ownedBy(p.id).forEach(i => { const v = S.own[i].h; if (v === 5) h++; else n += v; });
-      const amt = n * c.house + h * c.hotel;
+      if (S.game === 'go') { n = S.lm.reduce((t, v) => t + v, 0); h = 0; }
+      const amt = mx(n * c.house + h * c.hotel);
       if (amt === 0) await UI.say('No buildings, no bill. Lucky you.', { quick: true });
       else await charge(p, amt, null, true);
       break;

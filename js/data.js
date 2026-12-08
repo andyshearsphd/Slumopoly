@@ -297,3 +297,59 @@ const TAUNTS = {
 LINES.auctionStart = ['Nobody bought {name}. Auction time!', '{name} goes to auction!'];
 LINES.pothole = ['Pothole! That is a $50 alignment.', 'Ka-thunk! Pothole. Pay $50 to the pot.'];
 LINES.couch = ['Somebody dumped a couch here. Pay $75 to haul it off.'];
+
+// ---------- GO mode ----------
+// Each chapter has 3 landmarks. Each landmark goes Lot -> Run-down -> Fixed up -> Showpiece.
+// caps[0..2] are the captions for Run-down, Fixed up and Showpiece.
+const GO_LEVELS = ['Empty Lot', 'Run-down', 'Fixed up', 'Showpiece'];
+const GO_CHAPTERS = [
+  { name: 'Shedtown', landmarks: [
+    { name: 'Drive-In Restaurant', kind: 'drivein', caps: ['The carhop is on roller skates. The skates are on fire.', 'Fresh paint, working fryer, and only one raccoon.', 'Neon so bright the planes think it is a runway.'] },
+    { name: 'Shack Row', kind: 'shacks', caps: ['Three shacks, one roof between them.', 'Doors on hinges! Windows with glass!', 'Luxury shacks. The waiting list is two people long.'] },
+    { name: 'Lifted Truck Lot', kind: 'trucklot', caps: ['One truck on blocks, one truck on fire.', 'Every truck has all four wheels. Mostly.', 'Lift kits so tall they need a ladder rental.'] },
+  ] },
+  { name: 'Industry', landmarks: [
+    { name: 'Convenience Store', kind: 'cstore', caps: ['Open 24 hours. Closed 24 hours. Depends.', 'The hot dogs only rolled for a week this time.', 'Now with a slushie machine that actually works.'] },
+    { name: 'Old Factory', kind: 'factory', caps: ['Pigeons pay rent here. Nobody else does.', 'Lofts! Exposed brick! Exposed everything!', 'Artisan loft living with a working smokestack.'] },
+    { name: 'Rail Crossing', kind: 'crossing', caps: ['The gate has been down since Tuesday.', 'The bells work. The bells always work.', 'A crossing so fancy the trains slow down to look.'] },
+  ] },
+  { name: 'Southside', landmarks: [
+    { name: 'Puerto Hacienda', kind: 'hacienda', caps: ['The salsa is great. The roof is a suggestion.', 'Patched up and packed out.', 'Margaritas the size of a kiddie pool.'] },
+    { name: 'Pawn Shop', kind: 'pawn', caps: ['Half the inventory is your stuff.', 'Bars on the windows, now painted gold.', 'The classiest pawn shop in the county.'] },
+    { name: 'Used Car Lot', kind: 'carlot', caps: ['Every car comes with a free mystery smell.', 'Buy here, pay here, push it out of here.', 'Certified Pre-Owned by At Least Six People.'] },
+  ] },
+  { name: 'Old West End', landmarks: [
+    { name: 'Gillespie Tower', kind: 'tower', caps: ['Elevator out. Stairs out. Tenants out.', 'Fresh brick, working elevator, mild haunting.', 'Penthouse views of every pothole in town.'] },
+    { name: 'Historic House', kind: 'victorian', caps: ['Historic charm. Historic wiring.', 'The porch no longer eats guests.', 'On the house tour. Tours cost extra.'] },
+    { name: 'Neighborhood Church', kind: 'church', caps: ['The bell rings itself. Nobody asks why.', 'New roof, same uncomfortable pews.', 'Standing room only. And the potluck slaps.'] },
+  ] },
+  { name: 'McGalliard Strip', landmarks: [
+    { name: 'Old Mall Lot', kind: 'malllot', caps: ['A pile of rubble and one very confused mall walker.', 'Rubble cleared. The food trucks moved in.', 'Food truck park with string lights. Better than the mall ever was.'] },
+    { name: 'Royal Pizza', kind: 'pizza', caps: ['The oven works if you kick it.', 'Square slices, as nature intended.', 'Pizza so good it has its own fan club.'] },
+    { name: 'Arkansas Roadhouse', kind: 'roadhouse', caps: ['Peanut shells on the floor. Also the ceiling.', 'Fresh rolls, honey butter, working jukebox.', 'An hour wait on a Tuesday. Worth it.'] },
+  ] },
+  { name: 'University Campus', landmarks: [
+    { name: 'Benny', kind: 'benny', caps: ['Somebody put a traffic cone on her head.', 'Polished up for graduation photos.', 'Glowing at night. Students swear she winked.'] },
+    { name: 'Bell Tower', kind: 'belltower', caps: ['The bells play one note. It is flat.', 'Clock works, bells ring, pigeons evicted.', 'Plays the fight song every hour on the hour.'] },
+    { name: 'The Arena', kind: 'arena', caps: ['The scoreboard only shows the visitors score.', 'New floor, new seats, same old buzzer.', 'Sold out. Even the nosebleeds have a waitlist.'] },
+  ] },
+  { name: 'Cultural Center', landmarks: [
+    { name: 'Cultural Center', kind: 'museum', caps: ['The exhibit is called Water Damage.', 'Fresh paint and a gift shop.', 'Field trips from three counties over.'] },
+    { name: 'The Mansions', kind: 'mansions', caps: ['Old money, new mold.', 'Restored to their former fanciness.', 'So fancy the squirrels wear little hats.'] },
+    { name: 'Appeal to the Great Spirit', kind: 'statue', caps: ['Covered in pigeons and parking tickets.', 'Cleaned up and standing tall.', 'Lit up at night like the masterpiece it is.'] },
+  ] },
+  { name: 'Downtown', landmarks: [
+    { name: 'City Hall', kind: 'cityhall', caps: ['The permit office closes at lunch. Forever.', 'Fixed up, but the line is still around the block.', 'Glass so shiny you can see your tax dollars.'] },
+    { name: 'Cornerstone', kind: 'cornerstone', caps: ['The tower leans if you squint.', 'Brick repointed, tower straightened.', 'Wedding venue of the year. Again.'] },
+    { name: 'Civic Theatre', kind: 'theatre', caps: ['Tonight: nothing. Tomorrow: also nothing.', 'The marquee has most of its letters.', 'Opening night! Red carpet and everything.'] },
+  ] },
+];
+const GO_COSTS = [150, 300, 500]; // per landmark level, before the chapter multiplier
+
+// Extra rival lines for GO mode.
+TAUNTS.sammy.idle = ['Nice little town you got. Be a shame if I bought it.', "I'm watching your properties. Closely."];
+TAUNTS.bubba.idle = ["Hey bud, how's it goin'? I'm comin' for your lot.", 'Hoo-wee, look at you fixin\' stuff up!'];
+TAUNTS.dan.idle = ['Every permit you file crosses my desk.', 'Build all you like. I own the paperwork.'];
+TAUNTS.brenda.idle = ["Oh, that's cute, hon. Is that a landmark?", 'Call your aunt once in a while.'];
+LINES.claim = ['You claimed {name}!', '{name} is yours now.'];
+LINES.payout = ['{name} pays you ${amt}.', 'Tenants on {name} pay up: ${amt}.'];

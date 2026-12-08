@@ -25,8 +25,24 @@ The slumlord property game. Buy up the main streets of town, put up rentals and 
 
 ## Game modes
 
+Pick **Traditional** or **GO** on the title screen. Each mode keeps its own saved game.
+
+### Traditional
+
+The board game rules against 2 to 4 CPU rivals.
+
 - **Classic:** play until you're the last landlord standing, or until you go broke.
 - **Short:** the game ends at the first bankruptcy or after 20 rounds, and the richest net worth wins.
+
+### GO
+
+A relaxed, roll-as-much-as-you-like mode. You can't lose.
+
+- Land on a street, park or amenity once to claim it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.
+- Spend your cash fixing up the chapter's three landmarks. Each goes from Empty Lot to Run-down, Fixed up and Showpiece. Finish all three to unlock the next chapter.
+- Eight chapters: Shedtown, Industry, Southside, Old West End, McGalliard Strip, University Campus, Cultural Center and Downtown. The board resets each chapter, and everything pays (and costs) more as you go.
+- Your rivals stay off the board but drop in to trash-talk you and play slumlord moves on you. Landing on a park gives you a move card to hit back.
+- Potholes, couches, taxes, jail, the Free Parking pot, both card decks and the local events all carry over from Traditional.
 
 CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, or the button shown during CPU turns.
 
@@ -64,8 +80,10 @@ CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, o
 | A Blessing Box card | A CPU landlord wants to make a deal |
 | ![An auction](screenshots/auction.png) | ![Slumlord move cards](screenshots/moves.png) |
 | A live auction | Your slumlord move cards |
-| ![A local event](screenshots/event.png) | |
-| Black Friday hits McGalliard | |
+| ![A local event](screenshots/event.png) | ![GO mode board](screenshots/go-board.png) |
+| Black Friday hits McGalliard | GO mode: Chapter 1, Shedtown |
+| ![GO build panel](screenshots/go-build.png) | ![GO chapter unlocked](screenshots/go-chapter.png) |
+| Fixing up Shedtown's landmarks | On to Chapter 2 |
 
 ## House rules
 
@@ -81,9 +99,10 @@ Plain HTML, CSS and JavaScript with no dependencies or build step. All of the ar
 - `js/data.js`: the board, cards, tokens, street postcards, move cards, events, rival trash talk and the hippo's lines (edit jokes here)
 - `js/art.js`: the hippo and his moods, rival portraits, tokens, street scenes and icons
 - `js/engine.js`: game rules and the CPU players
+- `js/go.js`: GO mode (claiming, payouts, landmarks, chapters, rival attacks)
 - `js/ui.js`: board, camera, dice, panels and the title screen
 - `js/audio.js`: sound effects
 
-To run a fast all-CPU test game, open `index.html?auto`.
+To run a fast all-CPU test game, open `index.html?auto`. For a GO mode test bot, open `index.html?auto=go`.
 
 Slumopoly is a fan-made parody and is not affiliated with any board game publisher. Street names are used for fun, and the CPU landlords are fictional.

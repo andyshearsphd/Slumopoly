@@ -86,7 +86,7 @@ const UI = (() => {
       tiles.appendChild(t);
       tileEls[sp.i] = t;
     });
-    $('#center').innerHTML = `
+    $('#center').innerHTML = `<div class="go-hud"></div>
       <div class="logo-wrap"><div class="logo">SLUMOPOLY</div><div class="tag">THE SLUMLORD GAME</div></div>
       <div class="potpill"><span>FREE PARKING POT</span><b>$0</b></div>
       <div class="deck deck-bb"><div class="deck-card"></div><div class="deck-card"></div><div class="deck-face">${ART.icon.card_bb}<span>BLESSING BOX</span></div></div>
@@ -113,8 +113,10 @@ const UI = (() => {
     const cw = e.clientWidth;
     if (!cw) return;
     let fs = parseFloat(getComputedStyle(e).fontSize);
-    for (let k = 0; k < 12 && e.scrollWidth > cw + 0.5 && fs > min; k++) {
-      fs = Math.max(min, fs * Math.max(0.6, cw / e.scrollWidth) - 0.2);
+    const scale = e.getBoundingClientRect().width / cw || 1;
+    const textW = () => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width / scale; };
+    for (let k = 0; k < 12 && textW() > cw - 1 && fs > min; k++) {
+      fs = Math.max(min, fs * Math.max(0.6, (cw - 2) / textW()) - 0.2);
       e.style.fontSize = fs + 'px';
     }
   }
@@ -163,6 +165,21 @@ const UI = (() => {
     return `<div class="tok-shadow"></div><div class="tok-body"><div class="disc" style="--pc:${p.color}">${ART.token[p.token]}</div></div>`;
   }
 
+  function buildGoHud() {
+    const c = $('#center');
+    if (!c) return;
+    const go = S && S.game === 'go';
+    c.classList.toggle('go', !!go);
+    if (!go) return;
+    const ch = GO_CHAPTERS[S.ch];
+    const hud = c.querySelector('.go-hud');
+    const key = S.ch + ':' + S.lm.join(',');
+    if (hud.dataset.k === key) return;
+    hud.dataset.k = key;
+    hud.innerHTML = `<div class="gh-title">CHAPTER ${S.ch + 1} &middot; ${ch.name.toUpperCase()}</div><div class="gh-row">${ch.landmarks.map((l, k) => `<div class="gh-lm">${ART.landmark(l.kind, S.lm[k])}<div class="pips">${[1, 2, 3].map(v => `<i class="${S.lm[k] >= v ? 'on' : ''}"></i>`).join('')}</div></div>`).join('')}</div>`;
+    hud.onclick = () => { if (document.querySelector('#actions .build-btn')) openBuild(); };
+  }
+
   function buildPlayers() {
     const top = $('#chips');
     top.innerHTML = '';
@@ -182,7 +199,7 @@ const UI = (() => {
       const t = el('div', 'tok', tokenHTML(p));
       $('#tokens').appendChild(t);
       tokEls[p.id] = t;
-      if (p.out) t.classList.add('gone');
+      if (p.out || p.offboard) t.classList.add('gone');
     });
     layoutTokens(false);
     requestAnimationFrame(fitChips);
@@ -352,14 +369,21 @@ const UI = (() => {
       c.classList.toggle('out', p.out);
       const b = [];
       if (p.jail) b.push('<span class="badge jail" title="In jail">&#x1F512;</span>');
-      if (p.gojf.length) b.push(`<span class="badge card" title="Get Out of Jail Free">&#x1F39F;${p.gojf.length > 1 ? p.gojf.length : ''}</span>`);
-      const sets = monopolies(p.id).length;
-      if (sets) b.push(`<span class="badge sets" title="Whole sets">&#x2605;${sets}</span>`);
-      if (p.moves && p.moves.length) b.push(`<span class="badge moves" title="Slumlord move cards">&#x1F0CF;${p.moves.length}</span>`);
       if (p.water) b.push('<span class="badge fx" title="Water shut off">&#x1F6B1;</span>');
       if (p.raise) b.push('<span class="badge fx" title="Rent raised">&#x1F4C8;</span>');
       if (p.skip) b.push('<span class="badge fx" title="Loses next turn">&#x1F4C4;</span>');
-      c.querySelector('.chip-badges').innerHTML = b.join('');
+      const sets = monopolies(p.id).length;
+      if (sets) b.push(`<span class="badge sets" title="Whole sets">&#x2605;${sets}</span>`);
+      if (p.moves && p.moves.length) b.push(`<span class="badge moves" title="Slumlord move cards">&#x1F0CF;${p.moves.length}</span>`);
+      if (p.gojf.length) b.push(`<span class="badge card" title="Get Out of Jail Free">&#x1F39F;${p.gojf.length > 1 ? p.gojf.length : ''}</span>`);
+      const bx = c.querySelector('.chip-badges');
+      // Show as many badges as fit; fold the rest into a +N badge.
+      let shown = b.length;
+      bx.innerHTML = b.join('');
+      while (shown > 0 && bx.scrollWidth > bx.clientWidth + 1) {
+        shown--;
+        bx.innerHTML = b.slice(0, shown).join('') + `<span class="badge more">+${b.length - shown}</span>`;
+      }
     });
     SPACES.forEach(sp => {
       const hz = tileEls[sp.i] && tileEls[sp.i].querySelector('.hz');
@@ -372,7 +396,9 @@ const UI = (() => {
       }
     });
     const rp = $('#roundPill');
-    if (rp) rp.innerHTML = `Round ${S.round}${S.mode === 'short' ? ' of 20' : ''}${S.event ? ` <span class="evpill">${EVENTS[S.event.id].name}</span>` : ''}`;
+    const ev = S.event ? ` <span class="evpill">${EVENTS[S.event.id].name}</span>` : '';
+    if (rp) rp.innerHTML = S.game === 'go' ? `Chapter ${S.ch + 1}: ${GO_CHAPTERS[S.ch].name}${ev}` : `Round ${S.round}${S.mode === 'short' ? ' of 20' : ''}${ev}`;
+    buildGoHud();
     OWNABLE.forEach(i => {
       const o = S.own[i], t = tileEls[i];
       const ownEl = t.querySelector('.own');
@@ -407,6 +433,7 @@ const UI = (() => {
   }
 
   function setActive(p) {
+    if (S.game === 'go' && p.offboard) return;
     logLine(`<span class="dot" style="background:${p.color}"></span><b>${p.cpu ? p.name + "'s" : 'Your'} turn</b>`);
     Object.values(chipEls).forEach(c => c.classList.remove('active'));
     chipEls[p.id].classList.add('active');
@@ -538,9 +565,10 @@ const UI = (() => {
   function humanJailChoice(p) {
     return new Promise(res => {
       focusOn(10, 1.5);
-      sayNow(`You're in jail (try ${p.jailTurns} of 3). Pay $50, use a card, or roll for doubles.`);
+      if (AUTO) { res('roll'); return; }
+      sayNow(`You're in jail (try ${p.jailTurns} of 3). Pay $${mx(50)}, use a card, or roll for doubles.`);
       setActions([
-        btn('Pay $50', 'side', () => { setActions([]); res('pay'); }),
+        btn(`Pay $${mx(50)}`, 'side', () => { setActions([]); res('pay'); }),
         btn('ROLL FOR DOUBLES', 'primary', () => { setActions([]); res('roll'); }),
         btn(`Use Card${p.gojf.length ? ' (' + p.gojf.length + ')' : ''}`, 'side', () => { setActions([]); res('card'); }, !p.gojf.length),
       ]);
@@ -586,6 +614,7 @@ const UI = (() => {
   }
 
   function showDeed(i) {
+    if (S && S.game === 'go') { showGoDeed(i); return; }
     const n = deedNode(i);
     const close = openModal(n, { dismiss: true });
     n.querySelector('.deed-btns').appendChild(btn('Close', 'ghost', () => close()));
@@ -619,7 +648,7 @@ const UI = (() => {
       { transform: 'translate(0,0) scale(1) rotateY(0deg)', opacity: 1 },
     ], { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)' });
     sayNow(p.cpu ? `${p.name} drew a ${DECKS[deck].name} card.` : `${DECKS[deck].name}! Let's see...`);
-    if (p.cpu) { await sleep(2100 * sf(0.45)); close(); await sleep(150); return; }
+    if (p.cpu || AUTO) { await sleep(2100 * sf(0.45)); close(); await sleep(150); return; }
     await new Promise(res => n.querySelector('.gcard-btns').appendChild(btn('OK', 'primary', () => { close(); res(); })));
     await sleep(120);
   }
@@ -1023,6 +1052,172 @@ const UI = (() => {
     moodT = setTimeout(() => h.classList.remove(m), 1900);
   }
 
+  // ---------- GO mode screens ----------
+  function goCanBuild() { return S.lm.some((v, k) => v < 3 && S.players[0].cash >= goCost(k)); }
+
+  function goPreRoll(p) {
+    camReset();
+    return new Promise(res => {
+      if (AUTO) { autoGoTurn(p).then(res); return; }
+      const draw = () => setActions([
+        btn('<span class="ico">&#x1F3D7;&#xFE0F;</span>Build', 'side build-btn' + (goCanBuild() ? ' has' : ''), () => openBuild(draw)),
+        movesBtn(p, draw),
+        btn('<span class="dice-ico"></span>ROLL', 'primary roll', () => { setActions([]); res(); }),
+        btn('<span class="ico">&#x1F5FA;&#xFE0F;</span>Streets', 'side', () => openStreets(draw)),
+      ]);
+      draw();
+      if (goCanBuild() && !p._nudged) { p._nudged = true; sayNow('You can afford an upgrade! Tap Build.'); }
+    });
+  }
+
+  function openBuild(redraw) {
+    const n = el('div', 'panel build');
+    let close;
+    const ch = GO_CHAPTERS[S.ch];
+    const render = (flashK) => {
+      const me = S.players[0];
+      const total = S.lm.reduce((t, v) => t + v, 0);
+      let h = `<div class="panel-title">Chapter ${S.ch + 1}: ${ch.name}<span class="cashtag">Cash ${money(me.cash)}</span></div>
+        <div class="gprog"><div style="width:${total / 9 * 100}%"></div><span>${total} of 9 upgrades</span></div>`;
+      h += ch.landmarks.map((l, k) => {
+        const lv = S.lm[k], cost = goCost(k);
+        return `<div class="lmcard${flashK === k ? ' upg' : ''}"><div class="lm-art">${ART.landmark(l.kind, lv)}</div><div class="lm-info">
+          <b>${l.name}</b><div class="lm-lv">${GO_LEVELS[lv]} <span class="pips">${[1, 2, 3].map(v => `<i class="${lv >= v ? 'on' : ''}"></i>`).join('')}</span></div>
+          <small>${lv ? l.caps[lv - 1] : 'An empty lot with a lot of potential.'}</small>
+          ${lv >= 3 ? '<div class="lm-done">&#x2605; Showpiece</div>' : `<button class="btn primary small upg-btn" data-k="${k}" ${me.cash < cost ? 'disabled' : ''}>${lv ? 'Upgrade' : 'Build'} $${cost.toLocaleString()}</button>`}
+        </div></div>`;
+      }).join('');
+      h += '<div class="deed-btns"></div>';
+      n.innerHTML = h;
+      n.querySelectorAll('.upg-btn').forEach(b => b.addEventListener('click', () => {
+        const k = +b.dataset.k;
+        if (!goUpgrade(k)) return;
+        SFX.build(); setTimeout(() => SFX.buy(), 150);
+        mood('happy'); refresh();
+        render(k);
+        const card = n.querySelectorAll('.lmcard')[k];
+        if (card) { puff(card.querySelector('.lm-art')); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (S.lm[k] === 3) celebrate();
+        saveGame();
+        if (goDone()) setTimeout(() => close(), 900);
+      }));
+      n.querySelector('.deed-btns').appendChild(btn('Done', 'primary', () => close()));
+    };
+    render();
+    close = openModal(n, { sheet: true, dismiss: true, onClose: async () => {
+      if (goDone() && !S.over) {
+        setActions([]);
+        await goNextChapter();
+      }
+      if (redraw && !S.over) redraw();
+    } });
+  }
+
+  function puff(target) {
+    if (!target) return;
+    for (let k = 0; k < 10; k++) {
+      const d = el('div', 'dust');
+      d.style.left = (20 + Math.random() * 60) + '%'; d.style.top = (55 + Math.random() * 30) + '%';
+      target.appendChild(d);
+      const dx = (Math.random() - 0.5) * 60, dy = -20 - Math.random() * 30;
+      d.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0.9 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.6)`, opacity: 0 }], { duration: 700 + k * 30, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+    target.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'ease-out' });
+  }
+
+  function openStreets(redraw) {
+    const n = el('div', 'panel streets');
+    let h = `<div class="panel-title">Your Streets</div><div class="panel-msg">Land on a street once to claim it. After that it pays you every time. Own a whole color set for double pay.</div><div class="plist">`;
+    const row = i => {
+      const sp = SPACES[i], mine = S.own[i].owner === 0;
+      const pay = sp.type === 'amenity' ? (countType(0, AMENITIES) === 2 ? '20x dice' : '8x dice') : '$' + goPayout(i, 7).toLocaleString();
+      return `<div class="prow${mine ? '' : ' m'}"><div class="pn">${sp.name}<small>${mine ? 'Pays ' + pay : 'Not claimed yet'}</small></div><div class="pa">${mine ? '<span class="claimed">&#x2714;</span>' : ''}</div></div>`;
+    };
+    Object.keys(GROUPS).forEach(g => {
+      const full = ownsGroup(0, g), c = GROUPS[g].members.filter(i => S.own[i].owner === 0).length;
+      h += `<div class="pgroup"><div class="pg-head" style="--gc:${GROUPS[g].color}">${GROUPS[g].name}${full ? ' <b>WHOLE SET</b>' : ` <i>${c}/${GROUPS[g].members.length}</i>`}</div>${GROUPS[g].members.map(row).join('')}</div>`;
+    });
+    h += `<div class="pgroup"><div class="pg-head" style="--gc:#2c9a48">Parks</div>${PARKS.map(row).join('')}</div>`;
+    h += `<div class="pgroup"><div class="pg-head" style="--gc:#6a3fc4">Cultural Amenities</div>${AMENITIES.map(row).join('')}</div></div><div class="deed-btns"></div>`;
+    n.innerHTML = h;
+    const close = openModal(n, { sheet: true, dismiss: true, onClose: () => { if (redraw) redraw(); } });
+    n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
+  }
+
+  function showGoDeed(i) {
+    const sp = SPACES[i], mine = S.own[i].owner === 0;
+    const n = el('div', 'deed');
+    const scene = sp.type === 'street' && STREET_INFO[i] ? `<div class="deed-scene">${ART.scene(STREET_INFO[i].art, sp.name)}<div class="deed-cap">${STREET_INFO[i].cap}</div></div>` : '';
+    const color = sp.type === 'street' ? GROUPS[sp.group].color : (sp.type === 'park' ? '#2c9a48' : '#6a3fc4');
+    const light = sp.type === 'street' && ['yellow', 'lblue'].includes(sp.group);
+    const pay = sp.type === 'amenity' ? `${countType(0, AMENITIES) === 2 ? 20 : 8} times the dice` : '$' + goPayout(i, 7).toLocaleString();
+    n.innerHTML = `${scene}<div class="deed-head${light ? ' light' : ''}" style="--gc:${color}"><div class="deed-kind">${sp.type === 'street' ? GROUPS[sp.group].name.toUpperCase() + ' SET' : sp.type === 'park' ? 'PARK' : 'CULTURAL AMENITY'}</div><div class="deed-name">${sp.name}</div></div>
+      <div class="go-deed">${mine ? `<p>&#x2714; You claimed it.</p><p>Pays <b>${pay}</b> every time you land here${sp.type === 'street' && !ownsGroup(0, sp.group) ? ', double with the whole set' : ''}.</p>` : `<p>Not claimed yet.</p><p>Land here to claim it. After that it pays you every time.</p>`}
+      ${sp.type === 'park' ? '<p>Parks also hand you a slumlord move card.</p>' : ''}</div><div class="deed-btns"></div>`;
+    const close = openModal(n, { dismiss: true });
+    n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
+  }
+
+  async function goChapterIntro(finished) {
+    if (AUTO) return;
+    SFX.win(); celebrate(true); mood('happy');
+    const ch = GO_CHAPTERS[S.ch];
+    const n = el('div', 'panel chapter');
+    n.innerHTML = `<div class="ch-done">&#x2605; ${finished} is fixed up! &#x2605;</div><div class="ch-title">Chapter ${S.ch + 1}</div><div class="ch-name">${ch.name}</div>
+      <div class="ch-row">${ch.landmarks.map(l => `<div class="ch-lm">${ART.landmark(l.kind, 0)}<span>${l.name}</span></div>`).join('')}</div>
+      <div class="ch-note">The board resets, so claim your streets again. Everything pays more now, and costs more too.</div><div class="deed-btns"></div>`;
+    sayNow(`On to ${ch.name}!`);
+    await new Promise(res => { const close = openModal(n); n.querySelector('.deed-btns').appendChild(btn("Let's go!", 'primary', () => { close(); res(); })); });
+    buildPlayers(); layout();
+  }
+
+  async function goFinale() {
+    if (AUTO) { autoGoFinished(); return; }
+    SFX.win(); celebrate(true); mood('happy');
+    const n = el('div', 'panel over');
+    n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">You fixed up the whole town!</div>
+      <div class="over-sub">All 8 chapters done in ${S.rolls} rolls. Top slumlord in town.</div><div class="deed-btns"></div>`;
+    openModal(n);
+    n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
+    sayNow('Congratulations! The town is yours.');
+  }
+
+  function showGoHelp() {
+    const n = el('div', 'panel help');
+    n.innerHTML = `<div class="panel-title">How to Play GO</div><div class="help-body">
+      <p><b>Roll as much as you like.</b> There's no losing in GO mode.</p>
+      <p><b>Claim streets:</b> landing on a street, park or amenity the first time claims it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.</p>
+      <p><b>Build:</b> spend your cash on the chapter's three landmarks. Each one goes from Empty Lot to Run-down, Fixed up and Showpiece. Finish all three to unlock the next chapter. There are 8 chapters.</p>
+      <p><b>Rivals</b> drop in to trash-talk you and play slumlord moves on you. Parks give you move cards to hit back, and a Bribe the Inspector card blocks their next attack.</p>
+      <p><b>Watch out</b> for potholes, couches, taxes and jail. Taxes and fines feed the Free Parking pot, so land there to win it.</p></div><div class="deed-btns"></div>`;
+    const close = openModal(n, { sheet: true, dismiss: true });
+    n.querySelector('.deed-btns').appendChild(btn('Got it', 'primary', () => close()));
+  }
+
+  // Test bot for GO mode (?auto=go): builds whenever it can and plays moves.
+  async function autoGoTurn(p) {
+    for (let k = 0; k < 20; k++) {
+      const opts = S.lm.map((v, i) => ({ i, c: goCost(i) })).filter(o => o.c && p.cash >= o.c).sort((a, b) => a.c - b.c);
+      if (!opts.length) break;
+      goUpgrade(opts[0].i);
+      if (goDone()) {
+        window.__go.push({ ch: S.ch, rolls: S.rolls - (window.__goStart || 0) });
+        window.__goStart = S.rolls;
+        await goNextChapter();
+        if (S.over) return;
+      }
+    }
+    const playable = p.moves.map((id, k) => ({ id, k })).filter(m => m.id !== 'bribe');
+    if (playable.length && Math.random() < 0.3) {
+      const m = playable[0], rv = goRivals();
+      await playMove(p, m.k, MOVES[m.id].target ? rv[rnd(rv.length)] : null);
+    }
+  }
+  function autoGoFinished() {
+    window.__goRuns = (window.__goRuns || 0) + 1;
+    setTimeout(() => { window.__goStart = 0; newGoGame({ token: 'jar', rivals: 3 }); start(); }, 10);
+  }
+
   // ---------- celebration ----------
   function celebrate(big) {
     const cv = $('#confetti');
@@ -1086,7 +1281,7 @@ const UI = (() => {
       const ml = n.querySelector('.menu-list');
       ml.appendChild(btn(`Sound: ${SFX.on ? 'On' : 'Off'}`, 'wide', () => { SFX.toggle(); render(); }));
       if (S) ml.appendChild(btn(`CPU speed: ${speedLabel()}`, 'wide', () => { cycleSpeed(); render(); }));
-      ml.appendChild(btn('How to Play', 'wide', () => { close(); showHelp(); }));
+      ml.appendChild(btn('How to Play', 'wide', () => { close(); (S && S.game === 'go') ? showGoHelp() : showHelp(); }));
       if (document.fullscreenEnabled) ml.appendChild(btn('Full Screen', 'wide', () => { close(); goFull(); }));
       if (S) ml.appendChild(btn('Quit to Title', 'wide danger', () => { if (confirm('Quit to the title screen? Your game is saved at the start of the current turn.')) location.reload(); }));
       n.querySelector('.deed-btns').appendChild(btn('Close', 'primary', () => close()));
@@ -1123,33 +1318,38 @@ const UI = (() => {
 
   // ---------- title ----------
   function showTitle() {
-    const saved = loadGame();
-    let token = 'jar', cpus = 3, mode = 'classic', speed = 'normal';
-    try { const pref = JSON.parse(localStorage.getItem('slumopoly_prefs') || '{}'); token = pref.token || token; cpus = pref.cpus || cpus; mode = pref.mode || mode; speed = pref.speed || speed; } catch (e) {}
+    let token = 'jar', cpus = 3, mode = 'classic', speed = 'normal', game = 'traditional';
+    try { const pref = JSON.parse(localStorage.getItem('slumopoly_prefs') || '{}'); token = pref.token || token; cpus = pref.cpus || cpus; mode = pref.mode || mode; speed = pref.speed || speed; game = pref.game || game; } catch (e) {}
     const t = $('#title');
     const render = () => {
+      const go = game === 'go';
+      const saved = loadGame(go ? 'go' : 'traditional');
       t.innerHTML = `<div class="title-in">
         <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">THE SLUMLORD PROPERTY GAME</div></div>
-        ${saved ? `<button class="btn primary wide" id="contBtn">Continue Game <small>Round ${saved.round}</small></button>` : ''}
+        <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div class="t-mode-note">${go ? 'Claim streets, collect rent, fix up the town one chapter at a time. No losing.' : 'Classic rules against CPU landlords. Last one standing wins.'}</div>
+        ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}
         <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="disc" style="--pc:${PLAYER_COLORS[0]}">${ART.token[k.id]}</div><span>${k.name}</span></button>`).join('')}</div></div>
-        <div class="t-sec row"><div class="t-lbl">CPU opponents</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
-        <div class="t-sec row"><div class="t-lbl">Game length</div><div class="seg">${[['classic', 'Classic'], ['short', 'Short']].map(([k, l]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-        <div class="t-sec row"><div class="t-lbl">CPU speed</div><div class="seg">${[['normal', 'Normal'], ['fast', 'Fast'], ['turbo', 'Turbo']].map(([k, l]) => `<button data-speed="${k}" class="${k === speed ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="t-sec row"><div class="t-lbl">${go ? 'Rivals' : 'CPU opponents'}</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
+        ${go ? '' : `<div class="t-sec row"><div class="t-lbl">Game length</div><div class="seg">${[['classic', 'Classic'], ['short', 'Short']].map(([k, l]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="t-sec row"><div class="t-lbl">CPU speed</div><div class="seg">${[['normal', 'Normal'], ['fast', 'Fast'], ['turbo', 'Turbo']].map(([k, l]) => `<button data-speed="${k}" class="${k === speed ? 'on' : ''}">${l}</button>`).join('')}</div></div>`}
         <button class="btn primary wide big" id="startBtn">${saved ? 'New Game' : 'Start Game'}</button>
         <div class="t-links"><button class="link" id="helpBtn">How to Play</button><button class="link" id="soundBtn">Sound: ${SFX.on ? 'On' : 'Off'}</button></div>
       </div>`;
       requestAnimationFrame(() => t.querySelectorAll('.tok-pick span').forEach(s => fitEl(s, 7)));
-      t.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { token = b.dataset.t; SFX.init(); SFX.click(); render(); }));
-      t.querySelectorAll('[data-cpus]').forEach(b => b.addEventListener('click', () => { cpus = +b.dataset.cpus; SFX.init(); SFX.click(); render(); }));
-      t.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; SFX.init(); SFX.click(); render(); }));
-      t.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { speed = b.dataset.speed; SFX.init(); SFX.click(); render(); }));
-      $('#helpBtn').addEventListener('click', showHelp);
+      const pick = (sel, fn) => t.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { fn(b); SFX.init(); SFX.click(); render(); }));
+      pick('[data-t]', b => { token = b.dataset.t; });
+      pick('[data-cpus]', b => { cpus = +b.dataset.cpus; });
+      pick('[data-mode]', b => { mode = b.dataset.mode; });
+      pick('[data-speed]', b => { speed = b.dataset.speed; });
+      pick('[data-game]', b => { game = b.dataset.game; });
+      $('#helpBtn').addEventListener('click', () => (go ? showGoHelp() : showHelp()));
       $('#soundBtn').addEventListener('click', () => { SFX.toggle(); render(); });
       $('#startBtn').addEventListener('click', () => {
         SFX.init(); SFX.buy();
-        try { localStorage.setItem('slumopoly_prefs', JSON.stringify({ token, cpus, mode, speed })); } catch (e) {}
-        clearSave();
-        newGame({ token, cpus, mode, speed, name: 'You' });
+        try { localStorage.setItem('slumopoly_prefs', JSON.stringify({ token, cpus, mode, speed, game })); } catch (e) {}
+        clearSave(go ? 'go' : 'traditional');
+        if (go) newGoGame({ token, rivals: cpus }); else newGame({ token, cpus, mode, speed, name: 'You' });
         start();
       });
       const cb = $('#contBtn');
@@ -1194,6 +1394,7 @@ const UI = (() => {
     document.addEventListener('pointerdown', () => SFX.init(), { once: true });
     buildBoard();
     layout();
+    if (AUTO && new URLSearchParams(location.search).get('auto') === 'go') { window.__go = []; newGoGame({ token: 'jar', rivals: 3 }); start(); return; }
     if (AUTO) { autoGame(); return; }
     showTitle();
   }
@@ -1213,6 +1414,7 @@ const UI = (() => {
     init, wait, say, sayNow, refresh, setActive, focusOn, camReset, rollDice, moveToken, toJail, removeToken,
     money: moneyFx, pot: potFx, flashSpace, askBuy, showCard, humanPreRoll, humanEndTurn, humanJailChoice, raiseFunds,
     offerTrade, celebrate, gameOver, toast,
+    goPreRoll, goChapterIntro, goFinale,
     auctionOpen, auctionUpdate, auctionAsk, auctionClose, showEvent, showScratch, moveCard, hazardHit, postcard, taunt, mood,
   };
 })();

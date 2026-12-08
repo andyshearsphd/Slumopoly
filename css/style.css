@@ -34,7 +34,7 @@ button { font-family: inherit; cursor: pointer; }
 .chip-info { flex: 1; min-width: 0; line-height: 1.1; overflow: hidden; }
 .chip-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; opacity: .92; }
 .chip-cash { font-size: 14px; font-weight: 900; color: var(--gold); text-shadow: 0 1px 0 rgba(0,0,0,.4); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
-.chip-badges { position: absolute; top: -11px; right: -2px; display: flex; gap: 1px; max-width: calc(100% + 4px); justify-content: flex-end; overflow: hidden; padding: 0 1px 2px; }
+.chip-badges { position: absolute; top: -11px; right: -2px; display: flex; gap: 1px; max-width: calc(100% + 4px); justify-content: flex-end; padding: 0 1px; }
 .badge { font-size: 8.5px; line-height: 1.45; min-width: 14px; flex: none; text-align: center; white-space: nowrap; font-weight: 900; padding: 0 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,.7); color: #fff; letter-spacing: .3px; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
 .badge.jail { background: #333; } .badge.card { background: #1f8fe8; } .badge.sets { background: #21b35a; }
 #menuBtn { flex: none; width: 38px; border: none; border-radius: 12px; background: rgba(255,255,255,.14); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
@@ -477,3 +477,53 @@ button { font-family: inherit; cursor: pointer; }
 #title #contBtn { padding: clamp(6px, 1.2vh, 12px); }
 
 .chip-name, .chip-cash { line-height: 1.25; }
+
+/* ===== GO mode ===== */
+.modeseg { align-self: center; padding: 4px; }
+.modeseg button { font-size: clamp(14px, 2.2vh, 17px); padding: clamp(5px, 1vh, 9px) clamp(18px, 6vw, 30px); }
+.t-mode-note { text-align: center; color: #e5d6ff; font-weight: 700; font-size: clamp(11px, 1.6vh, 13px); margin-top: -4px; }
+.go-hud { display: none; }
+#center.go .logo-wrap { display: none; }
+#center.go .go-hud { display: block; position: absolute; left: 4%; right: 4%; top: 6%; text-align: center; cursor: pointer; }
+.gh-title { font-weight: 900; font-size: calc(var(--u) * 0.3); letter-spacing: .12em; color: #4b1a95; white-space: nowrap; }
+.gh-row { display: flex; gap: 4%; justify-content: center; margin-top: calc(var(--u) * 0.12); }
+.gh-lm { width: 30%; }
+.gh-lm svg { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 0.12); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(42,15,87,.35); }
+.pips { display: inline-flex; gap: 3px; justify-content: center; margin-top: 2px; }
+.pips i { display: block; width: calc(var(--u) * 0.18); height: calc(var(--u) * 0.18); min-width: 6px; min-height: 6px; border-radius: 50%; background: #c9b8ea; border: 1px solid #6c2fc4; }
+.pips i.on { background: #ffd84a; border-color: #9a6200; }
+.gh-lm .pips { display: flex; }
+#center.go .potpill { top: 48%; }
+#center.go .deck-bb, #center.go .deck-so { top: 54%; }
+
+.build-btn.has { background: linear-gradient(180deg, #5fe07f, #16903a); box-shadow: 0 4px 0 #0c5a22, 0 0 14px rgba(95,224,127,.8); animation: nudge 1.6s ease-in-out infinite; }
+.gprog { position: relative; height: 18px; border-radius: 99px; background: #e6dcf7; overflow: hidden; margin-bottom: 10px; }
+.gprog div { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd84a, #f5b800); transition: width .5s; }
+.gprog span { position: relative; display: block; text-align: center; font-size: 11px; font-weight: 900; line-height: 18px; color: #4b2a00; }
+.lmcard { display: flex; gap: 10px; background: #fff; border-radius: 14px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(42,15,87,.15); align-items: center; }
+.lmcard.upg { animation: upg .7s ease-out; }
+@keyframes upg { 0% { box-shadow: 0 0 0 0 rgba(255,216,74,.9); } 40% { box-shadow: 0 0 0 6px rgba(255,216,74,.7); } 100% { box-shadow: 0 1px 4px rgba(42,15,87,.15); } }
+.lm-art { position: relative; flex: none; width: 44%; }
+.lm-art svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.lm-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lm-info b { font-size: 15px; line-height: 1.1; }
+.lm-lv { font-size: 12px; font-weight: 900; color: #6c2fc4; display: flex; align-items: center; gap: 6px; }
+.lm-lv .pips i { width: 9px; height: 9px; }
+.lm-info small { font-size: 11.5px; font-weight: 700; color: #5a4a75; line-height: 1.3; }
+.lm-info .btn.small { margin-top: 4px; align-self: flex-start; }
+.lm-done { font-weight: 900; color: #c77d00; font-size: 13px; }
+.dust { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: rgba(230,220,200,.9); pointer-events: none; }
+.claimed { color: #16903a; font-weight: 900; font-size: 18px; }
+.go-deed { padding: 10px 16px 2px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.go-deed p { margin: 0 0 6px; }
+.panel.chapter { text-align: center; }
+.ch-done { font-weight: 900; color: #c77d00; font-size: 15px; }
+.ch-title { font-size: 13px; font-weight: 900; letter-spacing: .25em; color: #7a6a95; margin-top: 6px; }
+.ch-name { font-size: 30px; font-weight: 900; color: var(--purple-d); line-height: 1.1; }
+.ch-row { display: flex; gap: 8px; margin: 10px 0; }
+.ch-lm { flex: 1; min-width: 0; font-size: 11px; font-weight: 800; }
+.ch-lm svg { display: block; width: 100%; height: auto; border-radius: 8px; margin-bottom: 3px; }
+.ch-note { font-size: 13px; font-weight: 700; color: #5a4a75; }
+
+.badge.more { background: #6a5a8a; }
+.chip-name, .chip-cash { line-height: 1.3; }
