@@ -560,3 +560,10 @@ button { font-family: inherit; cursor: pointer; }
 .badge.moves { display: inline-flex; align-items: center; gap: 2px; }
 .badge .bcard { flex: none; display: inline-block; width: 7px; height: 9px; border-radius: 1.5px; background: #fff; box-shadow: inset 0 0 0 1px #8e44ff, 1.5px -1px 0 -.5px rgba(255,255,255,.7); }
 .lrow { flex: none; }
+
+/* Host area: hippo on the left, the play-by-play log stacked above the speech bubble on the right. */
+#hostRow { flex: 1 1 0; min-height: 0; align-items: stretch; }
+#hostHippo { align-self: flex-end; max-width: 50%; }
+#hostSide { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+#hostSide #logBox { flex: 1 1 0; min-height: 0; }
+#hostSide #bubble { flex: none; align-self: stretch; margin-bottom: 12px; }

@@ -160,9 +160,9 @@ const UI = (() => {
     if (host && hh) {
       hh.style.height = '0px';
       requestAnimationFrame(() => {
-        // Leave at least two lines of the log readable above the hippo.
-        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 44;
-        hh.style.height = Math.max(56, Math.min(200, avail, H * 0.22)) + 'px';
+        // The log sits beside the hippo now, so he can use the full height of the host area.
+        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 4;
+        hh.style.height = Math.max(56, Math.min(240, avail, H * 0.27)) + 'px';
       });
     }
     const lb = $('#logBox');
