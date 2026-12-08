@@ -547,3 +547,5 @@ button { font-family: inherit; cursor: pointer; }
 .tile .own { height: 12%; display: flex; align-items: center; justify-content: center; }
 .tile .own svg { height: 74%; width: auto; display: block; }
 .tile.flip .own { top: 0; bottom: auto; }
+
+.lm-inc { font-size: 11px; font-weight: 900; color: #16903a; }

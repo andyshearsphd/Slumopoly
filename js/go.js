@@ -16,6 +16,8 @@ const goChapter = () => GO_CHAPTERS[S.ch];
 const goCost = k => (S.lm[k] >= 3 ? 0 : mx(GO_COSTS[S.lm[k]]));
 const goDone = () => S.lm.every(v => v >= 3);
 const goRivals = () => S.players.filter(p => p.cpu && !p.out);
+// Passive income from enshittified landmarks, paid every roll.
+const goIncome = () => mx(S.lm.reduce((t, v) => t + GO_INCOME[v], 0));
 
 // What a claimed space pays you when you land on it.
 function goPayout(i, dice, opt = {}) {
@@ -79,9 +81,10 @@ async function goMoveEffect(p, id, target, who, tn) {
         if (pick) {
           S.lm[pick.k]--;
           UI.refresh();
-          await UI.say(`The code inspector knocked ${goChapter().landmarks[pick.k].name} down to ${GO_LEVELS[S.lm[pick.k]]}!`);
+          UI.mood('sad');
+          await UI.say(`The code inspector forced repairs on ${goChapter().landmarks[pick.k].name}. It's back to ${GO_LEVELS[S.lm[pick.k]]}, and you're making less.`);
         } else {
-          await UI.say(`Nothing to inspect, so you pay a $${mx(100)} fine.`);
+          await UI.say(`Nothing to inspect yet, so you pay a $${mx(100)} paperwork fine.`);
           await charge(P(0), mx(100), null, true);
         }
         return true;
@@ -158,6 +161,8 @@ function goPickEvent() {
 // Things that happen after every roll.
 async function goTick() {
   S.rolls++;
+  const inc = goIncome();
+  if (inc > 0) { P(0).cash += inc; UI.money(P(0), inc); }
   goRivals().forEach(r => { r.cash += mx(25); if (r.quiet > 0) r.quiet--; });
   if (S.raiseRolls > 0) S.raiseRolls--;
   if (S.waterRolls > 0) S.waterRolls--;
@@ -212,7 +217,7 @@ async function runGo() {
   if (S.firstTurn) {
     S.firstTurn = false;
     await UI.say('Welcome to GO mode! Land on streets to claim them. Land again to collect rent.', { hold: 1300 });
-    await UI.say(`Spend your cash fixing up ${goChapter().name}'s landmarks to unlock the next chapter.`, { hold: 1100 });
+    await UI.say(`Now let's ruin ${goChapter().name}. Every landmark you enshittify squeezes out more cash every roll.`, { hold: 1300 });
   }
   const p = P(0);
   while (!S.over) {

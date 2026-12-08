@@ -301,50 +301,51 @@ LINES.auctionStart = ['Nobody bought {name}. Auction time!', '{name} goes to auc
 LINES.pothole = ['Pothole! That is a $50 alignment.', 'Ka-thunk! Pothole. Pay $50 to the pot.'];
 LINES.couch = ['Somebody dumped a couch here. Pay $75 to haul it off.'];
 
-// ---------- GO mode ----------
-// Each chapter has 3 landmarks. Each landmark goes Lot -> Run-down -> Fixed up -> Showpiece.
-// caps[0..2] are the captions for Run-down, Fixed up and Showpiece.
-const GO_LEVELS = ['Empty Lot', 'Run-down', 'Fixed up', 'Showpiece'];
+// ---------- GO mode: enshittify the town ----------
+// Each landmark starts nice and gets worse (and more profitable) each level.
+// caps[0..3] are the captions for Untouched, Under New Management, Cutting Corners and Fully Enshittified.
+const GO_LEVELS = ['Untouched', 'Under New Management', 'Cutting Corners', 'Fully Enshittified'];
+const GO_INCOME = [0, 8, 20, 40]; // per landmark, per roll, before the chapter multiplier
 const GO_CHAPTERS = [
   { name: 'Shedtown', landmarks: [
-    { name: 'Drive-In Restaurant', kind: 'drivein', caps: ['The carhop is on roller skates. The skates are on fire.', 'Fresh paint, working fryer, and only one raccoon.', 'Neon so bright the planes think it is a runway.'] },
-    { name: 'Shack Row', kind: 'shacks', caps: ['Three shacks, one roof between them.', 'Doors on hinges! Windows with glass!', 'Luxury shacks. The waiting list is two people long.'] },
-    { name: 'Lifted Truck Lot', kind: 'trucklot', caps: ['One truck on blocks, one truck on fire.', 'Every truck has all four wheels. Mostly.', 'Lift kits so tall they need a ladder rental.'] },
+    { name: 'Drive-In Restaurant', kind: 'drivein', caps: ['Family owned since forever. The burgers are huge.', 'Bought by a private equity firm. The burgers are smaller. The prices are not.', 'QR-code menus only. The fryer oil was last changed in 2019.', 'Now nine ghost-kitchen brands and one microwave. Delivery fee $14.99.'] },
+    { name: 'Shack Row', kind: 'shacks', caps: ['Three cozy cottages with porch swings.', 'Rebranded as "micro-homes." Rent doubled.', 'Each shack split into two units. One bathroom per three units.', 'Rented by the week. Utilities are a monthly subscription.'] },
+    { name: 'Lifted Truck Lot', kind: 'trucklot', caps: ['Honest Earl sells good trucks at fair prices.', 'Earl sold out. Every truck now has a "dealer prep fee."', 'Buy here, pay here, 29.9% APR.', 'The trucks have remote kill switches. Miss a payment, walk home.'] },
   ] },
   { name: 'Industry', landmarks: [
-    { name: 'Convenience Store', kind: 'cstore', caps: ['Open 24 hours. Closed 24 hours. Depends.', 'The hot dogs only rolled for a week this time.', 'Now with a slushie machine that actually works.'] },
-    { name: 'Old Factory', kind: 'factory', caps: ['Pigeons pay rent here. Nobody else does.', 'Lofts! Exposed brick! Exposed everything!', 'Artisan loft living with a working smokestack.'] },
-    { name: 'Rail Crossing', kind: 'crossing', caps: ['The gate has been down since Tuesday.', 'The bells work. The bells always work.', 'A crossing so fancy the trains slow down to look.'] },
+    { name: 'Convenience Store', kind: 'cstore', caps: ['Friendly clerk, fresh coffee, fair prices.', 'Bought by a chain. The coffee is now "coffee-style beverage."', 'Self-checkout only. The machine yells at you.', 'Everything is behind locked plexiglass. Press button for associate. No associate.'] },
+    { name: 'Old Factory', kind: 'factory', caps: ['Still making things. Good jobs, union wages.', 'Moved production overseas. Turned it into "creative office space."', 'Subdivided into storage units and an escape room.', 'Luxury micro-lofts. 200 square feet. The smokestack is a feature.'] },
+    { name: 'Rail Crossing', kind: 'crossing', caps: ['Trains come through on schedule. Gates work great.', 'Rail company cut maintenance crews by half.', 'Trains now park on the crossing for hours. Delays are "expected."', 'Charging a toll to cross the tracks. The train is still parked there.'] },
   ] },
   { name: 'Southside', landmarks: [
-    { name: 'Puerto Hacienda', kind: 'hacienda', caps: ['The salsa is great. The roof is a suggestion.', 'Patched up and packed out.', 'Margaritas the size of a kiddie pool.'] },
-    { name: 'Pawn Shop', kind: 'pawn', caps: ['Half the inventory is your stuff.', 'Bars on the windows, now painted gold.', 'The classiest pawn shop in the county.'] },
-    { name: 'Used Car Lot', kind: 'carlot', caps: ['Every car comes with a free mystery smell.', 'Buy here, pay here, push it out of here.', 'Certified Pre-Owned by At Least Six People.'] },
+    { name: 'Puerto Hacienda', kind: 'hacienda', caps: ['Best salsa in town and the chips are free.', 'New owners. Chips are now $4.', 'The margaritas are mostly ice. The ice is extra.', 'Now an app-only "Hacienda Experience." Subscription required for salsa.'] },
+    { name: 'Pawn Shop', kind: 'pawn', caps: ['Fair loans and a friendly owner who knows your name.', 'Sold to a national chain. Loans now come with fees.', 'They buy your stuff at 5 cents on the dollar and sell it back at 3 dollars.', 'Payday loans, title loans and rent-to-own. All at the same counter.'] },
+    { name: 'Used Car Lot', kind: 'carlot', caps: ['Honest used cars with real warranties.', 'Every car is "certified." Nobody knows by whom.', 'Odometers mysteriously all read 40,000 miles.', 'Lease a 2004 sedan for $499 a month. Seats sold separately.'] },
   ] },
   { name: 'Old West End', landmarks: [
-    { name: 'Gillespie Tower', kind: 'tower', caps: ['Elevator out. Stairs out. Tenants out.', 'Fresh brick, working elevator, mild haunting.', 'Penthouse views of every pothole in town.'] },
-    { name: 'Historic House', kind: 'victorian', caps: ['Historic charm. Historic wiring.', 'The porch no longer eats guests.', 'On the house tour. Tours cost extra.'] },
-    { name: 'Neighborhood Church', kind: 'church', caps: ['The bell rings itself. Nobody asks why.', 'New roof, same uncomfortable pews.', 'Standing room only. And the potluck slaps.'] },
+    { name: 'Gillespie Tower', kind: 'tower', caps: ['Well-kept apartments with a friendly super.', 'New management company. The super was laid off.', 'Elevator out of order. Rent raised for the new elevator fund.', 'Every unit is an Airbnb now. Check-out is at 8 a.m.'] },
+    { name: 'Historic House', kind: 'victorian', caps: ['A lovingly restored Victorian on the house tour.', 'Sold to an LLC. The house tour now costs $40.', 'Carved into six apartments. The ballroom is a bedroom.', 'Vinyl siding over everything. Historic charm sold for parts.'] },
+    { name: 'Neighborhood Church', kind: 'church', caps: ['A warm congregation and a great potluck.', 'Bought by a developer. Services moved to the parking lot.', 'Converted to a "spiritual co-working space."', 'Now a vape lounge called Holy Smokes.'] },
   ] },
   { name: 'McGalliard Strip', landmarks: [
-    { name: 'Old Mall Lot', kind: 'malllot', caps: ['A pile of rubble and one very confused mall walker.', 'Rubble cleared. The food trucks moved in.', 'Food truck park with string lights. Better than the mall ever was.'] },
-    { name: 'Royal Pizza', kind: 'pizza', caps: ['The oven works if you kick it.', 'Square slices, as nature intended.', 'Pizza so good it has its own fan club.'] },
-    { name: 'Arkansas Roadhouse', kind: 'roadhouse', caps: ['Peanut shells on the floor. Also the ceiling.', 'Fresh rolls, honey butter, working jukebox.', 'An hour wait on a Tuesday. Worth it.'] },
+    { name: 'Old Mall Lot', kind: 'malllot', caps: ['A great food truck park with string lights.', 'Food trucks now pay $900 a month for a parking spot.', 'Half the trucks left. The porta-potty stayed.', 'Paved, fenced and rented out as overflow parking. $20 a day.'] },
+    { name: 'Royal Pizza', kind: 'pizza', caps: ['Square slices, as nature intended.', 'Bought by a franchise group. The slices got smaller. Still square, at least.', 'Cheese replaced with "dairy-adjacent topping."', 'Online ordering only. Service fee, app fee, fee fee.'] },
+    { name: 'Arkansas Roadhouse', kind: 'roadhouse', caps: ['Fresh rolls, honey butter and a line out the door.', 'Rolls now limited to one per guest.', 'Honey butter costs extra. So does the butter.', 'Steaks are now plant-based, lab-grown, and $68.'] },
   ] },
   { name: 'University Campus', landmarks: [
-    { name: 'Benny', kind: 'benny', caps: ['Somebody put a traffic cone on her head.', 'Polished up for graduation photos.', 'Glowing at night. Students swear she winked.'] },
-    { name: 'Bell Tower', kind: 'belltower', caps: ['The bells play one note. It is flat.', 'Clock works, bells ring, pigeons evicted.', 'Plays the fight song every hour on the hour.'] },
-    { name: 'The Arena', kind: 'arena', caps: ['The scoreboard only shows the visitors score.', 'New floor, new seats, same old buzzer.', 'Sold out. Even the nosebleeds have a waitlist.'] },
+    { name: 'Benny', kind: 'benny', caps: ['Polished and proud on the campus green.', 'Now sponsored by an energy drink.', 'Covered in QR codes for a parking app.', 'Wrapped in a vinyl ad for a sports betting site.'] },
+    { name: 'Bell Tower', kind: 'belltower', caps: ['Plays the fight song every hour.', 'Now plays a jingle for a student loan company.', 'Bells removed and sold for scrap. Speaker installed.', 'Converted to a luxury student apartment. $3,000 a month. No windows.'] },
+    { name: 'The Arena', kind: 'arena', caps: ['Sold out every game. Tickets are cheap.', 'Naming rights sold to a mattress company.', 'Concessions now cost more than the tickets.', 'Dynamic pricing. A bottle of water is $19 during close games.'] },
   ] },
   { name: 'Cultural Center', landmarks: [
-    { name: 'Cultural Center', kind: 'museum', caps: ['The exhibit is called Water Damage.', 'Fresh paint and a gift shop.', 'Field trips from three counties over.'] },
-    { name: 'The Mansions', kind: 'mansions', caps: ['Old money, new mold.', 'Restored to their former fanciness.', 'So fancy the squirrels wear little hats.'] },
-    { name: 'Appeal to the Great Spirit', kind: 'statue', caps: ['Covered in pigeons and parking tickets.', 'Cleaned up and standing tall.', 'Lit up at night like the masterpiece it is.'] },
+    { name: 'Cultural Center', kind: 'museum', caps: ['Free admission and great field trips.', 'Admission is now $25. Field trips are now "experiences."', 'Half the exhibits replaced with a gift shop.', 'Now an immersive selfie museum. The art is projected. The prices are real.'] },
+    { name: 'The Mansions', kind: 'mansions', caps: ['Historic mansions kept in beautiful shape.', 'Bought by an investment trust.', 'Each mansion split into 14 studio apartments.', 'Event venue rental only. Weddings start at $40,000.'] },
+    { name: 'Appeal to the Great Spirit', kind: 'statue', caps: ['A beloved statue in a peaceful park.', 'Park renamed for a corporate sponsor.', 'Paid parking installed around the statue. $6 an hour.', 'Fenced off. Viewing available with a premium pass.'] },
   ] },
   { name: 'Downtown', landmarks: [
-    { name: 'City Hall', kind: 'cityhall', caps: ['The permit office closes at lunch. Forever.', 'Fixed up, but the line is still around the block.', 'Glass so shiny you can see your tax dollars.'] },
-    { name: 'Cornerstone', kind: 'cornerstone', caps: ['The tower leans if you squint.', 'Brick repointed, tower straightened.', 'Wedding venue of the year. Again.'] },
-    { name: 'Civic Theatre', kind: 'theatre', caps: ['Tonight: nothing. Tomorrow: also nothing.', 'The marquee has most of its letters.', 'Opening night! Red carpet and everything.'] },
+    { name: 'City Hall', kind: 'cityhall', caps: ['Open, friendly and actually helpful.', 'Services outsourced to a contractor.', 'Every permit now has an expedite fee.', 'Sold to a private company and leased back to the city. Rent is due.'] },
+    { name: 'Cornerstone', kind: 'cornerstone', caps: ['A grand old building full of local events.', 'Bought by a holding company in another state.', 'Wedding venue with a mandatory $9,000 package.', 'Now a crypto mining operation. The tower hums.'] },
+    { name: 'Civic Theatre', kind: 'theatre', caps: ['Community shows every weekend.', 'Tickets moved to a resale site. Fees included. Fees on the fees.', 'Shows replaced by a tribute band to a tribute band.', 'Now a megachurch on Sundays and a payday lender on weekdays.'] },
   ] },
 ];
 const GO_COSTS = [150, 300, 500]; // per landmark level, before the chapter multiplier
@@ -354,5 +355,5 @@ TAUNTS.sammy.idle = ['Nice little town you got. Be a shame if I bought it.', "I'
 TAUNTS.bubba.idle = ["Hey bud, how's it goin'? I'm comin' for your lot.", 'Hoo-wee, look at you fixin\' stuff up!'];
 TAUNTS.dan.idle = ['Every permit you file crosses my desk.', 'Build all you like. I own the paperwork.'];
 TAUNTS.brenda.idle = ["Oh, that's cute, hon. Is that a landmark?", 'Call your aunt once in a while.'];
-LINES.claim = ['You claimed {name}!', '{name} is yours now.'];
+LINES.claim = ['You claimed {name}!', '{name} is yours now. Raise the rent.'];
 LINES.payout = ['{name} pays you ${amt}.', 'Tenants on {name} pay up: ${amt}.'];

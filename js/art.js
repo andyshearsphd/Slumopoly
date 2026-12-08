@@ -350,8 +350,9 @@ ART.hazard = {
 ART.moveIcon = { clip: '&#x1F4CB;', tenant: '&#x1F3C3;', envelope: '&#x2709;&#xFE0F;', arrow: '&#x1F4C8;', drop: '&#x1F6B1;', couch: '&#x1F6CB;&#xFE0F;', wrench: '&#x1F527;', notice: '&#x1F4C4;' };
 
 // ---------- GO mode landmarks ----------
-// ART.landmark(kind, level): level 0 empty lot, 1 run-down, 2 fixed up, 3 showpiece.
-ART.defs = ART.defs.replace('</defs>', `<filter id="fDull" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="saturate" values="0.2"/><feComponentTransfer><feFuncR type="linear" slope=".78"/><feFuncG type="linear" slope=".76"/><feFuncB type="linear" slope=".72"/></feComponentTransfer></filter>
+// Landmark drawings for GO mode (see ART.landmark below).
+ART.defs = ART.defs.replace('</defs>', `<filter id="fMeh" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="saturate" values="0.55"/><feComponentTransfer><feFuncR type="linear" slope=".92"/><feFuncG type="linear" slope=".9"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>
+  <filter id="fDull" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="saturate" values="0.2"/><feComponentTransfer><feFuncR type="linear" slope=".78"/><feFuncG type="linear" slope=".76"/><feFuncB type="linear" slope=".72"/></feComponentTransfer></filter>
   <radialGradient id="gGlow" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs>`);
 (() => {
   const G = 100; // ground line
@@ -414,14 +415,25 @@ ART.defs = ART.defs.replace('</defs>', `<filter id="fDull" x="-5%" y="-5%" width
   const fancy = () => `<path d="M4 7 Q42 17 80 7 T156 7" stroke="#333" fill="none"/>` + [...Array(14)].map((_, k) => `<circle cx="${8 + k * 11}" cy="${10 + Math.sin(k * 0.9) * 3}" r="2.6" fill="${['#ffd84a', '#ff6a5c', '#7dff9a', '#8fd3ff'][k % 4]}"/>`).join('') +
     [...Array(9)].map((_, k) => `<circle cx="${12 + k * 17}" cy="98" r="3.5" fill="${['#ff8fb8', '#ffd84a', '#ff6a5c'][k % 3]}"/><circle cx="${12 + k * 17}" cy="98" r="1.3" fill="#fff"/>`).join('') +
     `<g class="spark"><path d="M10 22 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z M150 22 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 z" fill="#ffd84a"/></g>`;
+  const banner = (x, y, w, txt, bg, fg) => `<g transform="rotate(-4 ${x + w / 2} ${y})">${sign(x, y, w, txt, bg, fg, 7)}</g>`;
+  const ads = () => banner(4, 50, 40, 'AD SPACE', '#ffd84a', '#2a1a10') + banner(118, 58, 38, 'SALE!!', '#e8412f', '#fff');
+  const fence = () => `<path d="M2 100 V82 H158 V100" fill="none" stroke="#9aa3ad" stroke-width="2"/>` + [...Array(16)].map((_, k) => `<path d="M${3 + k * 10} 82 l5 5 l5 -5 M${3 + k * 10} 91 l5 5 l5 -5" stroke="#aab2bd" fill="none"/>`).join('') + `<path d="M2 80 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3 l4 -3 l4 3" stroke="#777" fill="none"/>`;
+  const dish = x => `<g transform="translate(${x} 30)"><path d="M0 0 a9 9 0 0 0 14 10 z" fill="#ddd" stroke="#555"/><path d="M7 5 l5 -6" stroke="#555"/><rect x="5" y="9" width="3" height="8" fill="#555"/></g>`;
+  const neon = () => `<g><rect x="56" y="4" width="48" height="16" rx="3" fill="#1a0a2a" stroke="#ff3fa4" stroke-width="2"/><text x="80" y="16" text-anchor="middle" font-family="Arial Black" font-size="10" fill="#7dff9a">$$$</text></g>`;
+  const parking = () => `<rect x="0" y="70" width="160" height="30" fill="#4a4a4a"/>` + [...Array(8)].map((_, k) => `<rect x="${10 + k * 19}" y="74" width="2" height="22" fill="#fff"/>`).join('') + sign(46, 40, 68, 'PARKING $20/DAY', '#2a7ad0', '#fff', 7) + `<rect x="78" y="53" width="3" height="17" fill="#888"/>`;
+  const nice = () => [...Array(9)].map((_, k) => `<circle cx="${12 + k * 17}" cy="98" r="3.5" fill="${['#ff8fb8', '#ffd84a', '#ff6a5c'][k % 3]}"/><circle cx="${12 + k * 17}" cy="98" r="1.3" fill="#fff"/>`).join('') +
+    `<path d="M14 18 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z M148 14 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5 z" fill="#fff6b0"/>`;
+  // GO mode: 0 untouched (nice), 1 under new management, 2 cutting corners, 3 fully enshittified.
   ART.landmark = (kind, level) => {
-    const sky = ['#cfd6de', '#c8ccd4', '#a8d8ff', '#7cc4ff'][level];
+    const sky = ['#7cc4ff', '#9fcbe8', '#b8bfc8', '#9a9a8a'][level];
+    const grass = ['#5fb84a', '#6aa84a', '#8a9a5a', '#7a7a5a'][level];
+    const art = () => B[kind]();
     let body;
-    if (level === 0) body = lot(kind);
-    else if (level === 1) body = kind === 'malllot' ? `<g filter="url(#fDull)">${B.rubble()}</g>` : `<g filter="url(#fDull)">${B[kind]()}</g>${decay()}`;
-    else if (level === 2) body = B[kind]();
-    else body = `<ellipse cx="80" cy="70" rx="80" ry="50" fill="url(#gGlow)"/>${B[kind]()}${fancy()}`;
-    return `<svg viewBox="0 0 160 112" class="lm lv${level}"><rect width="160" height="112" fill="${sky}"/><rect y="100" width="160" height="12" fill="${level ? (level === 1 ? '#8a8a6a' : '#5fb84a') : '#a08b6a'}"/>${body}</svg>`;
+    if (level === 0) body = art() + nice();
+    else if (level === 1) body = art() + banner(30, 8, 100, 'UNDER NEW MANAGEMENT', '#2a2a2a', '#ffd84a') + banner(118, 64, 38, 'RENT UP', '#e8412f', '#fff');
+    else if (level === 2) body = `<g filter="url(#fMeh)">${art()}</g>` + `<path d="M40 70 l6 6 l-3 4 l7 8" stroke="#2a1a10" stroke-width="1.5" fill="none"/>` + [...Array(6)].map((_, k) => `<path d="M${14 + k * 26} 100 l-3 -8 M${16 + k * 26} 100 l3 -7" stroke="#6b8a3a" stroke-width="2"/>`).join('') + banner(6, 8, 44, 'CASH ONLY', '#fff', '#e8412f') + banner(112, 8, 44, 'NEW FEES', '#ffd84a', '#2a1a10');
+    else body = (kind === 'malllot' ? parking() : `<g filter="url(#fDull)">${art()}</g>`) + decay() + fence() + ads() + dish(130) + neon();
+    return `<svg viewBox="0 0 160 112" class="lm lv${level}"><rect width="160" height="112" fill="${sky}"/><rect y="100" width="160" height="12" fill="${grass}"/>${body}</svg>`;
   };
 })();
 

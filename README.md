@@ -39,7 +39,7 @@ The board game rules against 2 to 4 CPU rivals.
 A relaxed, roll-as-much-as-you-like mode. You can't lose.
 
 - Land on a street, park or amenity once to claim it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.
-- Spend your cash fixing up the chapter's three landmarks. Each goes from Empty Lot to Run-down, Fixed up and Showpiece. Finish all three to unlock the next chapter.
+- Each chapter has three nice landmarks, and your job is to enshittify them. Spend cash to push each one from Untouched to Under New Management, Cutting Corners and Fully Enshittified. Every level pays you more on every roll. Ruin all three to unlock the next chapter. A rival's Code Inspector forces repairs and undoes a level.
 - Eight chapters: Shedtown, Industry, Southside, Old West End, McGalliard Strip, University Campus, Cultural Center and Downtown. The board resets each chapter, and everything pays (and costs) more as you go.
 - Your rivals stay off the board but drop in to trash-talk you and play slumlord moves on you. Landing on a park gives you a move card to hit back.
 - Potholes, couches, taxes, jail, the Free Parking pot, both card decks and the local events all carry over from Traditional.
@@ -87,7 +87,7 @@ Each player is shown in a color-blind-friendly color with a matching shape: you 
 | ![A local event](screenshots/event.png) | ![GO mode board](screenshots/go-board.png) |
 | Black Friday hits McGalliard | GO mode: Chapter 1, Shedtown |
 | ![GO build panel](screenshots/go-build.png) | ![GO chapter unlocked](screenshots/go-chapter.png) |
-| Fixing up Shedtown's landmarks | On to Chapter 2 |
+| Ruining Shedtown's landmarks | On to Chapter 2 |
 
 ## House rules
 

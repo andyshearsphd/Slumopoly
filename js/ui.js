@@ -1063,13 +1063,13 @@ const UI = (() => {
     return new Promise(res => {
       if (AUTO) { autoGoTurn(p).then(res); return; }
       const draw = () => setActions([
-        btn('<span class="ico">&#x1F3D7;&#xFE0F;</span>Build', 'side build-btn' + (goCanBuild() ? ' has' : ''), () => openBuild(draw)),
+        btn('<span class="ico">&#x1F4B8;</span>Ruin', 'side build-btn' + (goCanBuild() ? ' has' : ''), () => openBuild(draw)),
         movesBtn(p, draw),
         btn('<span class="dice-ico"></span>ROLL', 'primary roll', () => { setActions([]); res(); }),
         btn('<span class="ico">&#x1F5FA;&#xFE0F;</span>Streets', 'side', () => openStreets(draw)),
       ]);
       draw();
-      if (goCanBuild() && !p._nudged) { p._nudged = true; sayNow('You can afford an upgrade! Tap Build.'); }
+      if (goCanBuild() && !p._nudged) { p._nudged = true; sayNow('You can afford to make something worse! Tap Ruin.'); }
     });
   }
 
@@ -1080,14 +1080,16 @@ const UI = (() => {
     const render = (flashK) => {
       const me = S.players[0];
       const total = S.lm.reduce((t, v) => t + v, 0);
-      let h = `<div class="panel-title">Chapter ${S.ch + 1}: ${ch.name}<span class="cashtag">Cash ${money(me.cash)}</span></div>
-        <div class="gprog"><div style="width:${total / 9 * 100}%"></div><span>${total} of 9 upgrades</span></div>`;
+      let h = `<div class="panel-title">Ruin ${ch.name}<span class="cashtag">Cash ${money(me.cash)}</span></div>
+        <div class="gprog"><div style="width:${total / 9 * 100}%"></div><span>${total} of 9 enshittified</span></div>
+        <div class="panel-msg">Squeezing ${money(goIncome())} every roll. Each step makes it worse and pays more.</div>`;
       h += ch.landmarks.map((l, k) => {
         const lv = S.lm[k], cost = goCost(k);
         return `<div class="lmcard${flashK === k ? ' upg' : ''}"><div class="lm-art">${ART.landmark(l.kind, lv)}</div><div class="lm-info">
           <b>${l.name}</b><div class="lm-lv">${GO_LEVELS[lv]} <span class="pips">${[1, 2, 3].map(v => `<i class="${lv >= v ? 'on' : ''}"></i>`).join('')}</span></div>
-          <small>${lv ? l.caps[lv - 1] : 'An empty lot with a lot of potential.'}</small>
-          ${lv >= 3 ? '<div class="lm-done">&#x2605; Showpiece</div>' : `<button class="btn primary small upg-btn" data-k="${k}" ${me.cash < cost ? 'disabled' : ''}>${lv ? 'Upgrade' : 'Build'} $${cost.toLocaleString()}</button>`}
+          <small>${l.caps[lv]}</small>
+          <div class="lm-inc">${lv ? `Pays ${money(mx(GO_INCOME[lv]))} per roll` : 'Pays nothing yet'}${lv < 3 ? ` &rarr; ${money(mx(GO_INCOME[lv + 1]))}` : ''}</div>
+          ${lv >= 3 ? '<div class="lm-done">&#x1F4A9; Peak squeeze</div>' : `<button class="btn primary small upg-btn" data-k="${k}" ${me.cash < cost ? 'disabled' : ''}>Enshittify $${cost.toLocaleString()}</button>`}
         </div></div>`;
       }).join('');
       h += '<div class="deed-btns"></div>';
@@ -1166,10 +1168,10 @@ const UI = (() => {
     SFX.win(); celebrate(true); mood('happy');
     const ch = GO_CHAPTERS[S.ch];
     const n = el('div', 'panel chapter');
-    n.innerHTML = `<div class="ch-done">&#x2605; ${finished} is fixed up! &#x2605;</div><div class="ch-title">Chapter ${S.ch + 1}</div><div class="ch-name">${ch.name}</div>
+    n.innerHTML = `<div class="ch-done">&#x1F4A9; ${finished} is fully enshittified! &#x1F4A9;</div><div class="ch-title">Chapter ${S.ch + 1}</div><div class="ch-name">${ch.name}</div>
       <div class="ch-row">${ch.landmarks.map(l => `<div class="ch-lm">${ART.landmark(l.kind, 0)}<span>${l.name}</span></div>`).join('')}</div>
-      <div class="ch-note">The board resets, so claim your streets again. Everything pays more now, and costs more too.</div><div class="deed-btns"></div>`;
-    sayNow(`On to ${ch.name}!`);
+      <div class="ch-note">Look how nice it all is. Let's fix that. The board resets, so claim your streets again. Everything pays more now, and costs more too.</div><div class="deed-btns"></div>`;
+    sayNow(`${ch.name} looks way too nice. Let's ruin it!`);
     await new Promise(res => { const close = openModal(n); n.querySelector('.deed-btns').appendChild(btn("Let's go!", 'primary', () => { close(); res(); })); });
     buildPlayers(); layout();
   }
@@ -1178,11 +1180,11 @@ const UI = (() => {
     if (AUTO) { autoGoFinished(); return; }
     SFX.win(); celebrate(true); mood('happy');
     const n = el('div', 'panel over');
-    n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">You fixed up the whole town!</div>
-      <div class="over-sub">All 8 chapters done in ${S.rolls} rolls. Top slumlord in town.</div><div class="deed-btns"></div>`;
+    n.innerHTML = `<div class="over-hippo">${ART.hippo()}</div><div class="over-title">You enshittified the whole town!</div>
+      <div class="over-sub">All 8 chapters ruined in ${S.rolls} rolls. Every fee, every shortcut, every dollar. Top slumlord in town.</div><div class="deed-btns"></div>`;
     openModal(n);
     n.querySelector('.deed-btns').appendChild(btn('Play Again', 'primary', () => location.reload()));
-    sayNow('Congratulations! The town is yours.');
+    sayNow('Congratulations! The whole town is worse, and you are rich.');
   }
 
   function showGoHelp() {
@@ -1190,8 +1192,8 @@ const UI = (() => {
     n.innerHTML = `<div class="panel-title">How to Play GO</div><div class="help-body">
       <p><b>Roll as much as you like.</b> There's no losing in GO mode.</p>
       <p><b>Claim streets:</b> landing on a street, park or amenity the first time claims it. Every time you land there after that, it pays you. Claim a whole color set for a bonus and double pay.</p>
-      <p><b>Build:</b> spend your cash on the chapter's three landmarks. Each one goes from Empty Lot to Run-down, Fixed up and Showpiece. Finish all three to unlock the next chapter. There are 8 chapters.</p>
-      <p><b>Rivals</b> drop in to trash-talk you and play slumlord moves on you. Parks give you move cards to hit back, and a Bribe the Inspector card blocks their next attack.</p>
+      <p><b>Ruin:</b> each chapter has three nice landmarks. Spend your cash to enshittify them: Under New Management, then Cutting Corners, then Fully Enshittified. Every level pays you more on every roll. Ruin all three to unlock the next chapter. There are 8 chapters.</p>
+      <p><b>Rivals</b> drop in to trash-talk you and play slumlord moves on you. Their Code Inspector forces repairs, undoing a level. Parks give you move cards to hit back, and a Bribe the Inspector card blocks their next attack.</p>
       <p><b>Watch out</b> for potholes, couches, taxes and jail. Taxes and fines feed the Free Parking pot, so land there to win it.</p></div><div class="deed-btns"></div>`;
     const close = openModal(n, { sheet: true, dismiss: true });
     n.querySelector('.deed-btns').appendChild(btn('Got it', 'primary', () => close()));
@@ -1344,7 +1346,7 @@ const UI = (() => {
       t.innerHTML = `<div class="title-in">
         <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">THE SLUMLORD PROPERTY GAME</div></div>
         <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="t-mode-note">${go ? 'Claim streets, collect rent, fix up the town one chapter at a time. No losing.' : 'Classic rules against CPU landlords. Last one standing wins.'}</div>
+        <div class="t-mode-note">${go ? 'Claim streets, collect rent, and enshittify the town one chapter at a time. No losing.' : 'Classic rules against CPU landlords. Last one standing wins.'}</div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}
         <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="fig">${ART.figurine(k.id, 0)}</div><span>${k.name}</span></button>`).join('')}</div></div>
         <div class="t-sec row"><div class="t-lbl">${go ? 'Rivals' : 'CPU opponents'}</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
