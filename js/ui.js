@@ -1398,7 +1398,7 @@ const UI = (() => {
       const go = game === 'go';
       const saved = loadGame(go ? 'go' : 'traditional');
       t.innerHTML = `<div class="title-in">
-        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">BUY LOW. NEGLECT HIGH.</div></div>
+        <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="t-presents">PURPLE HIPPO ARCADE&#8217;S</div><div class="logo big">SLUMOPOLY</div><div class="tag">BUY LOW. NEGLECT HIGH.</div></div>
         <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="t-mode-note">${go ? 'Claim streets, squeeze rent and ruin the town one neighborhood at a time. No losing.' : 'Classic rules against rival slumlords. Squeeze them all out of town.'}</div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}

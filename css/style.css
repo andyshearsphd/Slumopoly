@@ -580,3 +580,7 @@ button { font-family: inherit; cursor: pointer; }
 /* The hippo fills the height beside the log and bubble, and never grows past it. */
 #hostHippo { max-height: 100%; }
 html.shortwin { --safe-b: 0px; }
+
+/* "Purple Hippo Arcade's" credit between the hippo and the logo. */
+.t-logo-wrap .t-hippo { margin-bottom: 2px; }
+.t-presents { color: #ffd84d; font-weight: 900; font-size: clamp(9px, 1.5svh, 13px); letter-spacing: .2em; line-height: 1; margin: 0 0 clamp(2px, .5svh, 5px); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
