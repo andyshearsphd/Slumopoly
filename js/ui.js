@@ -136,14 +136,7 @@ const UI = (() => {
   }
 
   function layout() {
-    // iOS home-screen apps sometimes report innerHeight short by the status bar, leaving a dead band
-    // at the bottom. In standalone mode, fill the whole screen instead.
-    const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    const portraitH = Math.max(screen.width, screen.height);
-    const fullH = standalone && portraitH - window.innerHeight < 120 ? Math.max(window.innerHeight, portraitH) : window.innerHeight;
-    document.documentElement.style.setProperty('--appH', fullH + 'px');
-    if (fullH !== window.innerHeight) document.documentElement.style.setProperty('--stageH', fullH + 'px');
-    else document.documentElement.style.removeProperty('--stageH');
+    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px');
     const app = $('#app');
     const W = app.clientWidth, H = app.clientHeight;
     const topH = $('#top').offsetHeight;
@@ -1322,7 +1315,7 @@ const UI = (() => {
       n.innerHTML = `<div class="panel-title">Menu</div><div class="menu-list"></div><div class="deed-btns"></div>`;
       const ml = n.querySelector('.menu-list');
       ml.appendChild(btn(`Sound: ${SFX.on ? 'On' : 'Off'}`, 'wide', () => { SFX.toggle(); render(); }));
-      if (S) ml.appendChild(btn(`CPU speed: ${speedLabel()}`, 'wide', () => { cycleSpeed(); render(); }));
+      if (S) ml.appendChild(btn(`Rival speed: ${speedLabel()}`, 'wide', () => { cycleSpeed(); render(); }));
       ml.appendChild(btn('How to Play', 'wide', () => { close(); (S && S.game === 'go') ? showGoHelp() : showHelp(); }));
       if (document.fullscreenEnabled) ml.appendChild(btn('Full Screen', 'wide', () => { close(); goFull(); }));
       if (S) ml.appendChild(btn('Quit to Title', 'wide danger', () => { if (confirm('Quit to the title screen? Your game is saved at the start of the current turn.')) location.reload(); }));
@@ -1383,12 +1376,12 @@ const UI = (() => {
       t.innerHTML = `<div class="title-in">
         <div class="t-logo-wrap"><div class="t-hippo">${ART.hippo()}</div><div class="logo big">SLUMOPOLY</div><div class="tag">BUY LOW. NEGLECT HIGH.</div></div>
         <div class="seg modeseg">${[['traditional', 'Traditional'], ['go', 'GO']].map(([k, l]) => `<button data-game="${k}" class="${k === game ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="t-mode-note">${go ? 'Claim streets, squeeze rent and ruin the town one neighborhood at a time. No losing.' : 'Classic rules against CPU slumlords. Squeeze them all out of town.'}</div>
+        <div class="t-mode-note">${go ? 'Claim streets, squeeze rent and ruin the town one neighborhood at a time. No losing.' : 'Classic rules against rival slumlords. Squeeze them all out of town.'}</div>
         ${saved ? `<button class="btn primary wide" id="contBtn">Continue ${go ? 'GO' : 'Game'} <small>${go ? 'Chapter ' + (saved.ch + 1) + ': ' + GO_CHAPTERS[saved.ch].name : 'Round ' + saved.round}</small></button>` : ''}
         <div class="t-sec"><div class="t-lbl">Pick your token</div><div class="tok-grid">${TOKENS.map(k => `<button class="tok-pick${k.id === token ? ' on' : ''}" data-t="${k.id}"><div class="fig">${ART.figurine(k.id, 0)}</div><span>${k.name}</span></button>`).join('')}</div></div>
-        <div class="t-sec row"><div class="t-lbl">${go ? 'Rivals' : 'CPU opponents'}</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
-        ${go ? '' : `<div class="t-sec row"><div class="t-lbl">Game length</div><div class="seg">${[['classic', 'Classic'], ['short', 'Short']].map(([k, l]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-        <div class="t-sec row"><div class="t-lbl">CPU speed</div><div class="seg">${[['normal', 'Normal'], ['fast', 'Fast'], ['turbo', 'Turbo']].map(([k, l]) => `<button data-speed="${k}" class="${k === speed ? 'on' : ''}">${l}</button>`).join('')}</div></div>`}
+        <div class="t-sec t-settings"><div class="t-row"><div class="t-lbl">Rivals</div><div class="seg">${[2, 3, 4].map(k => `<button data-cpus="${k}" class="${k === cpus ? 'on' : ''}">${k}</button>`).join('')}</div></div>
+        ${go ? '' : `<div class="t-row"><div class="t-lbl">Game length</div><div class="seg">${[['classic', 'Classic'], ['short', 'Short']].map(([k, l]) => `<button data-mode="${k}" class="${k === mode ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="t-row"><div class="t-lbl">Rival speed</div><div class="seg">${[['normal', 'Normal'], ['fast', 'Fast'], ['turbo', 'Turbo']].map(([k, l]) => `<button data-speed="${k}" class="${k === speed ? 'on' : ''}">${l}</button>`).join('')}</div></div>`}</div>
         <button class="btn primary wide big" id="startBtn">${saved ? 'New Game' : 'Start Game'}</button>
         <div class="t-links"><button class="link" id="helpBtn">How to Play</button><button class="link" id="soundBtn">Sound: ${SFX.on ? 'On' : 'Off'}</button></div>
       </div>`;

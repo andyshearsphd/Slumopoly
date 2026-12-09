@@ -571,3 +571,8 @@ button { font-family: inherit; cursor: pointer; }
 #log .lrow.held { display: none; }
 .lrow { display: block; }
 .lrow .dot, .lrow .pmark, .lrow svg { display: inline-block; vertical-align: -1px; }
+
+/* Title settings: one compact card instead of three separate ones. */
+.t-settings { display: flex; flex-direction: column; padding-top: 2px; padding-bottom: 2px; }
+.t-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(3px, .7svh, 6px) 0; }
+.t-row + .t-row { border-top: 1px solid rgba(255,255,255,.1); }
