@@ -576,3 +576,7 @@ button { font-family: inherit; cursor: pointer; }
 .t-settings { display: flex; flex-direction: column; padding-top: 2px; padding-bottom: 2px; }
 .t-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(3px, .7svh, 6px) 0; }
 .t-row + .t-row { border-top: 1px solid rgba(255,255,255,.1); }
+
+/* The hippo fills the height beside the log and bubble, and never grows past it. */
+#hostHippo { height: 100%; max-height: min(240px, calc(var(--appH, 100vh) * .27)); }
+html.shortwin { --safe-b: 0px; }

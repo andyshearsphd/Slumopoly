@@ -137,6 +137,11 @@ const UI = (() => {
 
   function layout() {
     document.documentElement.style.setProperty('--appH', window.innerHeight + 'px');
+    // On the iPhone home-screen app, iOS sometimes hands the page a window that already stops short of the
+    // home bar. Then the usual home-bar padding is wasted space under the buttons, so drop it.
+    const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    const shortWin = standalone && innerHeight < innerWidth * 3 && Math.max(screen.width, screen.height) - window.innerHeight >= 30;
+    document.documentElement.classList.toggle('shortwin', !!shortWin);
     const app = $('#app');
     const W = app.clientWidth, H = app.clientHeight;
     const topH = $('#top').offsetHeight;
@@ -148,16 +153,6 @@ const UI = (() => {
     fitText();
     fitChips();
     applyCam(false);
-    // Size the hippo to whatever room is left so he never covers the buttons.
-    const host = $('#host'), hh = $('#hostHippo'), pill = $('#roundPill');
-    if (host && hh) {
-      hh.style.height = '0px';
-      requestAnimationFrame(() => {
-        // The log sits beside the hippo now, so he can use the full height of the host area.
-        const avail = host.clientHeight - (pill ? pill.offsetHeight + 4 : 0) - 4;
-        hh.style.height = Math.max(56, Math.min(240, avail, H * 0.27)) + 'px';
-      });
-    }
     const lb = $('#logBox');
     if (lb) { lb.style.visibility = ''; requestAnimationFrame(() => { lb.style.visibility = lb.clientHeight < 18 ? 'hidden' : ''; }); }
   }
