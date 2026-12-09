@@ -578,5 +578,5 @@ button { font-family: inherit; cursor: pointer; }
 .t-row + .t-row { border-top: 1px solid rgba(255,255,255,.1); }
 
 /* The hippo fills the height beside the log and bubble, and never grows past it. */
-#hostHippo { height: 100%; max-height: min(240px, calc(var(--appH, 100vh) * .27)); }
+#hostHippo { max-height: 100%; }
 html.shortwin { --safe-b: 0px; }

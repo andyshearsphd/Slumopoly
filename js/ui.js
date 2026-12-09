@@ -135,12 +135,40 @@ const UI = (() => {
     });
   }
 
+  let lastVH = 0;
+  const viewH = () => Math.round(window.visualViewport ? Math.max(window.visualViewport.height, window.innerHeight) : window.innerHeight);
+  function watchViewport() {
+    const check = () => { if (Math.abs(viewH() - lastVH) > 1) { layout(); fitTitle(); } };
+    if (window.visualViewport) visualViewport.addEventListener('resize', check);
+    document.addEventListener('visibilitychange', check);
+    setInterval(check, 700);
+  }
+  // The hippo takes whatever height is left beside the log and bubble, rechecked whenever that space changes
+  // (for example when the taller button row replaces the 'is playing' bar).
+  function watchHippo() {
+    const row = $('#hostRow'), hh = $('#hostHippo');
+    if (!row || !hh) return;
+    const fit = () => {
+      const cap = Math.min(240, (lastVH || innerHeight) * 0.27);
+      const h = Math.max(48, Math.min(cap, row.clientHeight));
+      if (Math.abs(parseFloat(hh.style.height || 0) - h) > 1) hh.style.height = h + 'px';
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(row);
+    fit();
+    return fit;
+  }
+  let fitHippo = () => {};
+
   function layout() {
-    document.documentElement.style.setProperty('--appH', window.innerHeight + 'px');
-    // On the iPhone home-screen app, iOS sometimes hands the page a window that already stops short of the
-    // home bar. Then the usual home-bar padding is wasted space under the buttons, so drop it.
+    // The iPhone home-screen app's window can change height after launch without a reliable resize event,
+    // so size everything to the real visible height, which watchViewport() keeps checking.
+    const vh = viewH();
+    lastVH = vh;
+    document.documentElement.style.setProperty('--appH', vh + 'px');
+    document.documentElement.style.setProperty('--stageH', vh + 'px');
+    // When that window already stops short of the home bar, the usual home-bar padding is wasted space.
     const standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    const shortWin = standalone && innerHeight < innerWidth * 3 && Math.max(screen.width, screen.height) - window.innerHeight >= 30;
+    const shortWin = standalone && vh < innerWidth * 3 && Math.max(screen.width, screen.height) - vh >= 30;
     document.documentElement.classList.toggle('shortwin', !!shortWin);
     const app = $('#app');
     const W = app.clientWidth, H = app.clientHeight;
@@ -153,6 +181,7 @@ const UI = (() => {
     fitText();
     fitChips();
     applyCam(false);
+    requestAnimationFrame(() => fitHippo());
     const lb = $('#logBox');
     if (lb) { lb.style.visibility = ''; requestAnimationFrame(() => { lb.style.visibility = lb.clientHeight < 18 ? 'hidden' : ''; }); }
   }
@@ -1427,6 +1456,8 @@ const UI = (() => {
     window.addEventListener('resize', () => { layout(); fitTitle(); });
     window.addEventListener('orientationchange', () => setTimeout(() => { layout(); fitTitle(); }, 300));
     window.addEventListener('pageshow', () => { layout(); fitTitle(); });
+    watchViewport();
+    fitHippo = watchHippo() || fitHippo;
     // Keyboard: Enter or Space presses the main button, Esc closes a panel.
     document.addEventListener('keydown', e => {
       if (e.repeat) return;
