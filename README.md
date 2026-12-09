@@ -1,14 +1,18 @@
 # Slumopoly
 
+A Purple Hippo Arcade game. More games at the [Purple Hippo Arcade](https://andyshearsphd.github.io/Arcade/).
+
 Buy low. Neglect high. The slumlord property game: buy up the main streets of town, cram tenants into rentals and apartment buildings, skip every repair, and squeeze the city dry until everyone else goes broke. The town pays for all of it. Your host is the purple hippo.
 
-**Play it:** open `index.html` in any modern browser, or use the GitHub Pages link for this repository.
+**Play it:** [andyshearsphd.github.io/Slumopoly](https://andyshearsphd.github.io/Slumopoly/). It's built for phones in portrait, and also runs in any modern desktop browser.
+
+**Work in progress:** the jokes, layout and balance are still changing.
 
 ![Title screen](screenshots/title.png)
 
 ## How it works
 
-- You play against 2 to 4 CPU rivals: Sammy Slumlord, Big Bubba, Devil Dan and Aunt Brenda. Everyone starts with $1,500, and your rivals trash-talk you the whole way.
+- You play against 2 to 4 rivals: Sammy Slumlord, Big Bubba, Devil Dan and Aunt Brenda. Everyone starts with $1,500, and your rivals trash-talk you the whole way.
 - Roll, move, and buy the streets, parks and cultural amenities you land on. Land on someone else's and you pay rent.
 - Own a whole color group to double its rent and start building. Rentals go up evenly across the group, and four rentals become an apartment building.
 - Parks charge more the more of them you own. University Campus and the Cultural Center charge 4 times the dice, or 10 times if you own both.
@@ -20,7 +24,7 @@ Buy low. Neglect high. The slumlord property game: buy up the main streets of to
 - Land on a street and you get a postcard of it with a joke about the place.
 - Taxes, card bills and jail bail go into the Free Parking pot. Land on Free Parking to win it.
 - Short on cash? Sell rentals back at half price or mortgage property. If you still can't pay, you're bankrupt.
-- Make deals with the CPUs from the Trade button, and expect them to make offers of their own.
+- Make deals with your rivals from the Trade button, and expect them to make offers of their own.
 - Your game saves at the end of every turn, so you can pick it back up later.
 
 ## Game modes
@@ -29,7 +33,7 @@ Pick **Traditional** or **GO** on the title screen. Each mode keeps its own save
 
 ### Traditional
 
-The board game rules against 2 to 4 CPU rivals.
+The board game rules against 2 to 4 rivals.
 
 - **Classic:** play until you're the last landlord standing, or until you go broke.
 - **Short:** the game ends at the first bankruptcy or after 20 rounds, and the richest net worth wins.
@@ -46,7 +50,7 @@ A relaxed, roll-as-much-as-you-like mode. You can't lose.
 - The Free Parking pot is shared. Everyone's taxes, card bills, bail and fines go in, it carries over between chapters, and whoever lands on Free Parking first, you or a rival, scoops it.
 - Potholes, couches, taxes, jail, both card decks and the local events all carry over from Traditional.
 
-CPU speed can be set to Normal, Fast or Turbo from the title screen, the menu, or the button shown during CPU turns.
+Rival speed can be set to Normal, Fast or Turbo from the title screen, the menu, or the button shown during rival turns.
 
 ## Players
 
@@ -81,15 +85,17 @@ Each player is shown in a color-blind-friendly color with a matching shape: you 
 | | |
 |---|---|
 | ![Mid-game board](screenshots/board.png) | ![Buying a street](screenshots/buy.png) |
-| The camera follows your token around the board | Buying Broadway Ave |
-| ![A Blessing Box card](screenshots/card.png) | ![A CPU trade offer](screenshots/offer.png) |
-| A Blessing Box card | A CPU landlord wants to make a deal |
+| Mid-game in Traditional | Buying Washington St |
+| ![A Blessing Box card](screenshots/card.png) | ![A rival's trade offer](screenshots/offer.png) |
+| A Blessing Box card | Sammy Slumlord wants to make a deal |
 | ![An auction](screenshots/auction.png) | ![Slumlord move cards](screenshots/moves.png) |
 | A live auction | Your slumlord move cards |
 | ![A local event](screenshots/event.png) | ![GO mode board](screenshots/go-board.png) |
 | Black Friday hits McGalliard | GO mode: Chapter 1, Shedtown |
-| ![GO build panel](screenshots/go-build.png) | ![GO chapter unlocked](screenshots/go-chapter.png) |
-| Ruining Shedtown's landmarks | On to Chapter 2 |
+| ![GO build panel](screenshots/go-build.png) | ![A rival's side of town](screenshots/go-rival.png) |
+| Ruining Shedtown's landmarks | Checking on Sammy's side of town |
+| ![GO chapter unlocked](screenshots/go-chapter.png) | |
+| On to Chapter 2 | |
 
 ## House rules
 
@@ -104,11 +110,11 @@ Plain HTML, CSS and JavaScript with no dependencies or build step. All of the ar
 - `css/style.css`: styles and animations
 - `js/data.js`: the board, cards, tokens, street postcards, move cards, events, rival trash talk and the hippo's lines (edit jokes here)
 - `js/art.js`: the hippo and his moods, rival portraits, tokens, street scenes and icons
-- `js/engine.js`: game rules and the CPU players
+- `js/engine.js`: game rules and the rival AI
 - `js/go.js`: GO mode (claiming, payouts, landmarks, chapters, rival shadow games and attacks)
 - `js/ui.js`: board, camera, dice, panels and the title screen
 - `js/audio.js`: sound effects
 
-To run a fast all-CPU test game, open `index.html?auto`. For a GO mode test bot, open `index.html?auto=go`.
+To run a fast test game with every seat played by the computer, open `index.html?auto`. For a GO mode test bot, open `index.html?auto=go`.
 
-Slumopoly is a fan-made parody and is not affiliated with any board game publisher. Street names are used for fun, and the CPU landlords are fictional.
+Slumopoly is a fan-made parody and is not affiliated with any board game publisher. Street names are used for fun, and the rival slumlords are fictional.
